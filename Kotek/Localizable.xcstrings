@@ -5572,6 +5572,16 @@
         }
       }
     },
+    "Say “pelan”, “cepat”, “tukar”, “jeda”, “ulangi” or “selesai”" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapkan “pelan”, “cepat”, “tukar”, “jeda”, “ulangi”, atau “selesai”"
+          }
+        }
+      }
+    },
     "Say “slower”, “faster” or “pause”." : {
       "localizations" : {
         "id" : {
@@ -5588,6 +5598,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ucapkan “slower”, “faster”, “polos”, “sangsih”, “pause”, “restart”, atau “end”"
+          }
+        }
+      }
+    },
+    "Say “slower”, “faster”, “switch”, “pause”, “restart” or “end”" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapkan “slower”, “faster”, “switch”, “pause”, “restart”, atau “end”"
           }
         }
       }

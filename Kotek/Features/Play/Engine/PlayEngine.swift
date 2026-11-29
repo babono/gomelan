@@ -278,7 +278,7 @@ final class PlayEngine {
     private var partnerNotes: [Note] = []
     private var partnerFired: [Bool] = []
     /// Damps owed to bilah the guide and the partner have sounded, by the
-    /// clock (`currentTimeMs`) they fall due on. Kept apart from the pass:
+    /// sounds' clock (`currentTimeMs + audioLeadMs`) they fall due on. Kept apart from the pass:
     /// the last stroke of one pass is damped in the next.
     private var pendingDamps: [(atMs: Double, key: Int, partner: Bool)] = []
     /// The two voices you can silence — see `AppState` for which starts where
@@ -373,6 +373,21 @@ final class PlayEngine {
     private var pageMs: Double = 0
     private var lastLoopIndex = -1 // 300ms fades (§13.5)
 
+    /// How far ahead of the picture the app's own sounds — the gong cycle,
+    /// your guide, your partner, their damps — are sent: the cue player's
+    /// output latency (`CuePlayer.outputLeadMs`). Sent on the note's own
+    /// frame, every sound came out after the note had landed, and on
+    /// Bluetooth a good fifth of a second after: the player striking with the
+    /// picture heard themselves ahead of the app. Zero in Learn's Step, whose
+    /// clock stops on each note — a sound sent ahead would go out before the
+    /// player had struck the one it is waiting on.
+    private var audioLeadMs: Double = 0
+    /// The pass the sounds are in, `audioLeadMs` ahead of `loopIndex`, and
+    /// where it began. The guide and the partner are fired, and reset, on it.
+    private var soundLoop = -1
+    private var soundOriginMs: Double = 0
+    private var lastSoundBeat = -1
+
     // MARK: - Lifecycle
 
     /// `judging` off and `countIn` off is PREVIEW: the kotekan picker runs this
@@ -405,6 +420,9 @@ final class PlayEngine {
         cycleVoided = false
         referencedNotes = []
         lastBeatIndex = -1
+        lastSoundBeat = -1
+        soundLoop = -1
+        soundOriginMs = 0
         flashes = [:]
         isFinished = false
         renderStates = [:]
@@ -480,7 +498,14 @@ final class PlayEngine {
         // R long enough that the clock had already run on without the cues.
         // R Start the cue player first, then stamp the clock.
         cue?.start()
+        refreshAudioLead()
         startHostTime = hostTime ?? CACurrentMediaTime()
+    }
+
+    /// Read again at every pass, so headphones put on mid-session are
+    /// followed by the next cycle.
+    private func refreshAudioLead() {
+        audioLeadMs = waitsForEachNote ? 0 : cue?.outputLeadMs ?? 0
     }
 
     /// Change speed mid-session without the music jumping.
@@ -521,6 +546,7 @@ final class PlayEngine {
         // R at every step up.
         currentTimeMs = beatsElapsed * beatMs
         if currentTimeMs >= introMs { patternOriginMs = introMs + Double(loopIndex) * patternMs }
+        if soundLoop >= 0 { soundOriginMs = introMs + Double(soundLoop) * patternMs }
         // R The pass in progress spans two speeds, so it is not a fair reading of
         // R either. Same reasoning as a mid-pass change of half.
         if voidsPass { cycleVoided = true }
@@ -794,8 +820,6 @@ final class PlayEngine {
                 cycleVoided = false
                 judged = Array(repeating: false, count: notes.count)
                 outcomes = Array(repeating: nil, count: notes.count)
-                guideFired = Array(repeating: false, count: notes.count)
-                partnerFired = Array(repeating: false, count: partnerNotes.count)
                 // Flashes are left to expire on their own. They were wiped
                 // here, which cut the last stroke's flare on the line — and
                 // the first stroke's, struck a touch early — at every turn
@@ -817,28 +841,44 @@ final class PlayEngine {
         if currentBeatIndex != max(0, beatIndex) { currentBeatIndex = max(0, beatIndex) }
         if beatIndex != lastBeatIndex, currentTimeMs >= 0 {
             lastBeatIndex = beatIndex
+        }
+
+        // The sounds run on their own clock, `audioLeadMs` ahead of the
+        // picture — see there.
+        let heardMs = currentTimeMs + audioLeadMs
+        let heardBeat = Int(heardMs / beatMs)
+        if heardBeat != lastSoundBeat, heardMs >= 0 {
+            lastSoundBeat = heardBeat
             // R Unconditional — but for coop's second engine, see
             // R `colotomicAudible`. The colotomic frame is what everything else
             // R is measured against — silence it and the figure floats free,
             // R with nothing to be early or late against.
-            if colotomicAudible { soundColotomic(beat: beatIndex) }
+            if colotomicAudible { soundColotomic(beat: heardBeat) }
         }
 
         let patternTime = currentTimeMs - patternOriginMs
 
-        // R Your partner sounds under both phases: in the demo you hear the two
-        // R halves woven together, and in your turn the other half keeps going
-        // R around you, which is the whole point of kotekan.
-        if phase != .countIn { tickPartner(patternTime: patternTime) }
-
-        switch phase {
-        case .countIn:
-            break
-        case .userTurn:
+        if phase == .userTurn {
             // R Judge first, so a note retired this frame doesn't also get cued.
             tickPlay(now: now, patternTime: patternTime, states: &states)
             tickUserTurnCue(patternTime: patternTime, beatMs: beatMs, states: &states)
-            tickGuide(patternTime: patternTime)
+        }
+
+        if heardMs >= introMs {
+            let pass = Int(((heardMs - introMs) / patternMs).rounded(.down))
+            if pass != soundLoop {
+                soundLoop = pass
+                soundOriginMs = introMs + Double(pass) * patternMs
+                guideFired = Array(repeating: false, count: notes.count)
+                partnerFired = Array(repeating: false, count: partnerNotes.count)
+                refreshAudioLead()
+            }
+            let heardPattern = heardMs - soundOriginMs
+            // R Your partner sounds under both phases: in the demo you hear the two
+            // R halves woven together, and in your turn the other half keeps going
+            // R around you, which is the whole point of kotekan.
+            tickPartner(patternTime: heardPattern)
+            tickGuide(patternTime: heardPattern)
         }
         tickDamps()
 
@@ -1085,7 +1125,8 @@ final class PlayEngine {
         let note = list[i]
         let next = i + 1 < list.count ? list[i + 1] : list[0]
         guard note.damped ?? (next.keyIndex != note.keyIndex) else { return }
-        let at = patternOriginMs + scaledTime(note) + Double(note.durationMs) / tempoScale
+        // On the sounds' clock, as the stroke was.
+        let at = soundOriginMs + scaledTime(note) + Double(note.durationMs) / tempoScale
         pendingDamps.append((at, note.keyIndex, partner))
     }
 
@@ -1094,11 +1135,12 @@ final class PlayEngine {
     /// fresh stroke.
     private func tickDamps() {
         guard !pendingDamps.isEmpty else { return }
-        pendingDamps.removeAll { $0.atMs - currentTimeMs > patternMs }
-        for d in pendingDamps where d.atMs <= currentTimeMs {
+        let heardMs = currentTimeMs + audioLeadMs
+        pendingDamps.removeAll { $0.atMs - heardMs > patternMs }
+        for d in pendingDamps where d.atMs <= heardMs {
             cue?.dampKey(index: d.key, partner: d.partner)
         }
-        pendingDamps.removeAll { $0.atMs <= currentTimeMs }
+        pendingDamps.removeAll { $0.atMs <= heardMs }
     }
 
     /// The partner's half — sounded, never judged and never cued on the bilah:
@@ -1443,7 +1485,11 @@ final class PlayEngine {
         // R A wrong bar gets no verdict colour: it briefly went red too, and
         // R a red bar under the mallet read as "that bar is broken" rather
         // R than "the note was elsewhere". The sensor's struck look is all it
-        // R gets; the miss cue and the floater carry the rest.
+        // R gets; the floater carries the rest.
+        // R
+        // R No beep for a hit or a miss any more (880 and 180 Hz tones): the
+        // R real bilah already answers every stroke, and a tone on top of each
+        // R one was a tit-tit over the music players asked to be rid of.
         if result != .wrongKey { flash(at: key, result: result, now: now) }
     }
 

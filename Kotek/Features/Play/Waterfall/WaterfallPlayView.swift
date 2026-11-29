@@ -416,8 +416,9 @@ struct StartCaption: View {
     }
 }
 
-/// What a voice command was heard as and did, in a pill over the waterfall.
-private struct VoiceCaption: View {
+/// What a voice command was heard as and did, in a pill over the waterfall
+/// (and over coop's stage).
+struct VoiceCaption: View {
     let text: String?
 
     var body: some View {

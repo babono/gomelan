@@ -226,6 +226,17 @@ final class CuePlayer {
         schedule(tone(frequency: hz, durationMs: 180, gain: 0.18))
     }
 
+    /// How long a sound sent now takes to come out of the speaker, in ms:
+    /// the route's own latency (tens of ms built in, ~150–250 on Bluetooth),
+    /// one IO buffer before the mixer renders it, and half a frame, since a
+    /// cue goes out on the first frame at or past its moment. `PlayEngine`
+    /// sends its sounds this much ahead of the picture, so they are heard as
+    /// the note lands rather than after it.
+    var outputLeadMs: Double {
+        let session = AVAudioSession.sharedInstance()
+        return (session.outputLatency + session.ioBufferDuration) * 1000 + 1000.0 / 120
+    }
+
     // MARK: - Recorded-sample cues
 
     /// A gangsa key. `pan` places the voice in the stereo field — your own half

@@ -176,7 +176,7 @@ final class CreateKotekViewModel {
         cue.start()
         sensor.onHit = { [weak self] hit in
             guard let self, let key = key(forInput: hit.input) else { return }
-            record(key: key)
+            record(key: key, sounds: false)
         }
         take = []
         draft.beginGroup()
@@ -203,17 +203,21 @@ final class CreateKotekViewModel {
     /// A hit: written in the snap step the line is in, for the half being
     /// written. Not the nearest line: past the middle of a step that was the
     /// next one, so a stroke played on a beat could land on the beat after.
-    func record(key: Int) {
+    ///
+    /// `sounds` false for a sensor hit: the real bilah has just rung, and the
+    /// sample after it — late by the controller's link — was a second, later
+    /// stroke of every one. A tap on the drawn gangsa has no sound of its own.
+    func record(key: Int, sounds: Bool = true) {
         let draft = draft
         // In the count, only the last half step still lands, on the line's
         // start; anything earlier is only heard.
         let at = lead > 0 && lead <= Double(snap.ticks) / 2 ? playhead : playhead - lead
         let tick = Int((at / Double(snap.ticks)).rounded(.down)) * snap.ticks
-        guard tick >= 0 else { return audition(key) }
+        guard tick >= 0 else { return sounds ? audition(key) : () }
         draft.edit { draft.set(half: writing, tick: tick, key: key, length: snap.ticks) }
         draft.source = .automatic
         take.insert(tick)
-        audition(key)
+        if sounds { audition(key) }
     }
 
     /// A controller is connected, so recording has something to listen to.
