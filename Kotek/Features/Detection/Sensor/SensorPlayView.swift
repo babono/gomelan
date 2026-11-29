@@ -2,8 +2,14 @@
 //  SensorPlayView.swift
 //  Kotek
 //
-//  Dev screen: a real practice session driven ONLY by the piezo sensors — no
-//  camera, no microphone. Three sensors, three bilah, one three-tone kotekan.
+//  Dev screen: every input of the strike controller on a scope (`SensorScope`)
+//  — up to the controller's whole input count, ten sensors and more at once —
+//  and, on Play, a real practice session driven ONLY by the piezo sensors —
+//  no camera, no microphone. Three sensors, three bilah, one three-tone kotekan.
+//
+//  The scope replaced three tiles, one per sensor, each a level bar and a
+//  HIT flash: enough to see a sensor was alive, not how it rang, and no room
+//  for more than the three the prototype had.
 //
 //  It runs the same `PlayEngine` as `PlayView`, so the count-in, the partner
 //  half, the judgement windows and the score are the real thing; the only
@@ -34,24 +40,25 @@ struct SensorPlayView: View {
             header(vm: vm)
                 .headerBar()
 
-            HStack(alignment: .top, spacing: 16) {
-                VStack(spacing: 12) {
-                    packetLine(sensor: vm.sensor)
-                    SensorBars(engine: vm.engine, sensor: vm.sensor, keys: vm.keys)
-                    summary(vm: vm)
-                }
-                .frame(maxWidth: .infinity)
-                hitLog(sensor: vm.sensor).frame(width: 220)
+            VStack(spacing: 8) {
+                packetLine(sensor: vm.sensor)
+                SensorScopeView(scope: vm.scope, sensor: vm.sensor, bilah: bilahByInput)
+                summary(vm: vm)
             }
             .padding(.horizontal, Theme.headerInset)
+            .padding(.bottom, 8)
             .frame(maxHeight: .infinity)
 
-            NotesRiver(
-                engine: vm.engine,
-                keyRange: vm.keys,
-                keyCount: app.profile.keys.count,
-                yourHalf: vm.half
-            )
+            // Only while a session runs: the rest of the time the scope has
+            // the screen.
+            if vm.running {
+                NotesRiver(
+                    engine: vm.engine,
+                    keyRange: vm.keys,
+                    keyCount: app.profile.keys.count,
+                    yourHalf: vm.half
+                )
+            }
         }
         .background(Theme.ink)
         .onAppear {
@@ -68,6 +75,14 @@ struct SensorPlayView: View {
         }
     }
 
+    /// Which bilah each input sits on, on the gangsa in play.
+    private var bilahByInput: [Int: Int] {
+        Dictionary(
+            app.profile.keys.compactMap { key in key.sensorInput.map { ($0, key.index) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
     // MARK: - Chrome
 
     private func header(vm: SensorPlayViewModel) -> some View {
@@ -79,6 +94,12 @@ struct SensorPlayView: View {
             }
             statusPill(sensor: vm.sensor)
             Spacer()
+            AppIconButton(
+                systemImage: vm.held ? "play.fill" : "pause.fill",
+                label: vm.held ? "Run the scope" : "Hold the scope",
+                prominence: vm.held ? .primary : .secondary
+            ) { vm.toggleHold() }
+            AppIconButton(systemImage: "trash", label: "Clear the hits") { vm.clearHits() }
             Picker("Half", selection: $bindableVM.half) {
                 ForEach([KotekanHalf.polos, .sangsih]) { Text($0.title).tag($0) }
             }
@@ -154,140 +175,6 @@ struct SensorPlayView: View {
         }
         .font(.sans(13, weight: .semibold))
         .foregroundStyle(Theme.cream.opacity(0.8))
-    }
-
-    private func hitLog(sensor: GangsaSensor) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                SectionLabel("Hits")
-                Spacer()
-                Button("Clear") { sensor.clearHits() }
-                    .font(.sans(12, weight: .semibold))
-                    .foregroundStyle(Theme.gold)
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(sensor.hits) { h in
-                        HStack {
-                            Text("input \(h.input + 1)")
-                            Spacer()
-                            Text("\(h.strength)")
-                            Text(h.intervalMs.map { "+\($0)ms" } ?? "—")
-                                .frame(width: 72, alignment: .trailing)
-                        }
-                        .font(.sans(12).monospacedDigit())
-                        .foregroundStyle(Theme.cream.opacity(0.85))
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .background(.black.opacity(0.3), in: RoundedRectangle(cornerRadius: Theme.radius))
-    }
-}
-
-/// One tile per sensor: the live piezo level, the engine's approach fill for
-/// that bilah, and the judgement of the last stroke on it. Its own view so the
-/// per-frame engine reads invalidate only this.
-private struct SensorBars: View {
-    let engine: PlayEngine
-    let sensor: GangsaSensor
-    let keys: ClosedRange<Int>
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ForEach(0 ..< SensorPlayViewModel.bars, id: \.self) { bar in
-                tile(bar: bar, key: keys.lowerBound + bar)
-            }
-        }
-    }
-
-    private func tile(bar: Int, key: Int) -> some View {
-        let state = engine.renderStates[key] ?? KeyRenderState()
-        let floater = engine.floaters.last {
-            $0.keyIndex == key && engine.renderNow - $0.bornAt < engine.floaterDuration
-        }
-        let lastHit = sensor.hits.first { $0.input == bar }
-        let level = bar < sensor.levels.count ? sensor.levels[bar] : 0
-        let count = bar < sensor.hitCounts.count ? sensor.hitCounts[bar] : 0
-
-        return VStack(spacing: 8) {
-            Text(floater?.label.text ?? " ")
-                .font(.sans(13, weight: .black))
-                .foregroundStyle(floater.map { color($0.label) } ?? .clear)
-            ZStack(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: Theme.keyCornerRadius)
-                    .fill(Theme.bronze.opacity(0.18))
-                // Approach: fills as this bilah's next stroke comes due.
-                RoundedRectangle(cornerRadius: Theme.keyCornerRadius)
-                    .fill(Theme.upcoming.opacity(0.55))
-                    .scaleEffect(x: 1, y: state.fill, anchor: .bottom)
-                RoundedRectangle(cornerRadius: Theme.keyCornerRadius)
-                    .strokeBorder(
-                        state.strikeNow ? Theme.cream : Theme.gold.opacity(0.4),
-                        lineWidth: state.strikeNow ? 4 : 1
-                    )
-                if state.hit {
-                    RoundedRectangle(cornerRadius: Theme.keyCornerRadius)
-                        .fill(Theme.hit.opacity(0.5))
-                }
-                HitPulse(hitID: lastHit?.id)
-            }
-            .frame(maxHeight: .infinity)
-            // Raw piezo level from the LEVEL characteristic — the sensor's own
-            // view, independent of whether the engine scored anything.
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.1))
-                    Capsule().fill(Theme.gold).frame(width: g.size.width * level)
-                }
-            }
-            .frame(height: 8)
-            Text("Sensor \(bar + 1) · bilah \(key + 1)")
-                .font(.sans(12, weight: .semibold))
-                .foregroundStyle(Theme.cream.opacity(0.7))
-            Text("\(count) hits · last \(lastHit.map { "\($0.strength)" } ?? "—")")
-                .font(.sans(11).monospacedDigit())
-                .foregroundStyle(Theme.cream.opacity(0.5))
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func color(_ label: PlayEngine.FloaterLabel) -> Color {
-        switch label {
-        case .perfect, .goodEarly, .goodLate: Theme.hit
-        case .late, .wrongKey: Theme.wrong
-        case .miss, .unmatched: Theme.miss
-        }
-    }
-}
-
-/// "The sensor fired", straight from the EVENT packet — before and regardless
-/// of the engine, so it works with no session running.
-///
-/// Animated per hit rather than derived from "is the newest hit < 150 ms
-/// old". That version only cleared when something else happened to redraw the
-/// tile, so with the LEVEL stream quiet a flash could stick, or never show.
-private struct HitPulse: View {
-    let hitID: UUID?
-    @State private var glow = 0.0
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: Theme.keyCornerRadius)
-            .fill(Theme.cream.opacity(0.75 * glow))
-            .overlay {
-                Text("HIT")
-                    .font(.sans(28, weight: .black))
-                    .foregroundStyle(Theme.ink)
-                    .opacity(glow)
-                    .scaleEffect(0.8 + 0.2 * glow)
-            }
-            .allowsHitTesting(false)
-            .onChange(of: hitID) { _, id in
-                guard id != nil else { return }
-                glow = 1
-                withAnimation(.easeOut(duration: 0.45)) { glow = 0 }
-            }
     }
 }
 

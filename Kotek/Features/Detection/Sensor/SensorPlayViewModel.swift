@@ -31,6 +31,10 @@ final class SensorPlayViewModel {
     var tempo: Double = 0.5
     var running: Bool = false
     var lastResult: SongResult?
+    /// Every input's level over the last seconds, hits marked — see `SensorScope`.
+    let scope = SensorScope()
+    /// Mirrors `scope.isHeld` for the Hold button; the scope itself is not observed.
+    private(set) var held = false
 
     let figure: Kotekan
     var keys: ClosedRange<Int> {
@@ -63,8 +67,12 @@ final class SensorPlayViewModel {
     // MARK: - Lifecycle
 
     func onAppear() {
+        sensor.onLevels = { [weak self] levels in self?.scope.append(levels) }
         sensor.onHit = { [weak self] hit in
-            guard let self, running else { return }
+            guard let self else { return }
+            scope.mark(hit)
+            // The session's figure is on the first three inputs only.
+            guard running, hit.input < Self.bars else { return }
             engine.registerStrike(
                 keyIndex: key(forBar: hit.input),
                 hostTime: hit.hostTime,
@@ -77,6 +85,7 @@ final class SensorPlayViewModel {
     func onDisappear() {
         stopSession()
         sensor.onHit = nil
+        sensor.onLevels = nil
         // Not `use(.none)`: RootView hands the controller back to the active
         // gangsa as this screen goes, and may already have.
     }
@@ -109,6 +118,12 @@ final class SensorPlayViewModel {
 
     func clearHits() {
         sensor.clearHits()
+        scope.clear()
+    }
+
+    func toggleHold() {
+        scope.toggleHold()
+        held = scope.isHeld
     }
 
     func startSession(app: AppState) {
