@@ -85,6 +85,32 @@ final class CuePlayer {
             componentFlags: 0,
             componentFlagsMask: 0
         ))
+    /// A low shelf before the limiter: Settings → Practice → Bass. Some
+    /// external speakers boom on the gong, kempur and the low bilah, and a
+    /// cut there is the only fix the player has on the spot. Before the
+    /// limiter, so the boom it takes out no longer pushes the rest down.
+    private let bass: AVAudioUnitEQ = {
+        let eq = AVAudioUnitEQ(numberOfBands: 1)
+        let band = eq.bands[0]
+        band.filterType = .lowShelf
+        band.frequency = 200
+        band.bypass = false
+        band.gain = Float(CuePlayer.bassGainDb)
+        return eq
+    }()
+
+    static let bassKey = "bassGainDb"
+    static let bassRange: ClosedRange<Double> = -18 ... 6
+    static var bassGainDb: Double {
+        Defaults.double(bassKey, 0)
+    }
+
+    /// Takes effect at once, on whatever is ringing.
+    func setBass(db: Double) {
+        Defaults.set(Self.bassKey, db)
+        bass.bands[0].gain = Float(db)
+    }
+
     private var wired = false // R
 
     func start() {
@@ -137,8 +163,10 @@ final class CuePlayer {
             engine.attach(player)
             engine.connect(player, to: engine.mainMixerNode, format: format)
             engine.attach(node)
+            engine.attach(bass)
             engine.attach(limiter)
-            engine.connect(node, to: limiter, format: stereo)
+            engine.connect(node, to: bass, format: stereo)
+            engine.connect(bass, to: limiter, format: stereo)
             engine.connect(limiter, to: engine.mainMixerNode, format: stereo)
             self.mixer = mixer
             wired = true

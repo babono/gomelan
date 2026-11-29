@@ -5151,6 +5151,36 @@
         }
       }
     },
+    "Bass" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bass"
+          }
+        }
+      }
+    },
+    "Sound" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara"
+          }
+        }
+      }
+    },
+    "Turn it down if a speaker booms on the gong and the low bilah." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turunkan kalau speaker terlalu menggelegar di gong dan bilah rendah."
+          }
+        }
+      }
+    },
     "Re-align keys" : {
       "comment" : "Button title for the Re-align keys action.",
       "extractionState" : "stale",
