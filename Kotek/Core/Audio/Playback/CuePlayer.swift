@@ -232,9 +232,21 @@ final class CuePlayer {
     /// cue goes out on the first frame at or past its moment. `PlayEngine`
     /// sends its sounds this much ahead of the picture, so they are heard as
     /// the note lands rather than after it.
+    ///
+    /// Plus `extraLeadMs`. The reported latency alone still sounded late on
+    /// the iPad (November 2026): what the route reports leaves out the
+    /// speaker's own processing, and a bilah heard a touch before its note
+    /// lands reads as together, where one a touch after reads as dragging.
     var outputLeadMs: Double {
         let session = AVAudioSession.sharedInstance()
-        return (session.outputLatency + session.ioBufferDuration) * 1000 + 1000.0 / 120
+        return (session.outputLatency + session.ioBufferDuration) * 1000 + 1000.0 / 120 + Self.extraLeadMs
+    }
+
+    static let extraLeadKey = "soundExtraLeadMs"
+    /// ponytail: 40 ms is a first guess; tuned on the device from Settings → Debug.
+    static let defaultExtraLeadMs = 40.0
+    static var extraLeadMs: Double {
+        Defaults.double(extraLeadKey, defaultExtraLeadMs)
     }
 
     // MARK: - Recorded-sample cues

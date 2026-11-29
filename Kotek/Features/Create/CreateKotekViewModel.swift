@@ -334,7 +334,35 @@ final class CreateKotekViewModel {
         if playhead >= Double(draft.lengthTicks) { playhead = 0 }
         cue.start()
         playing = true
+        // What falls in the lead runs out now, or the first notes would
+        // never sound: the line only sounds what lies ahead of it.
+        soundAhead(from: playhead - aheadTicks, to: playhead)
         run()
+    }
+
+    /// The playback's sounds go out this far ahead of the line, in ticks —
+    /// `CuePlayer.outputLeadMs`, as the waterfall's do, so a stroke is heard
+    /// as the line reaches it rather than after. Not while recording: a take
+    /// sounds what you play as you play it.
+    private var aheadTicks: Double {
+        cue.outputLeadMs / 1000 * Double(draft.bpm) * tempoScale / 60 * Double(KotekanDraft.ticksPerBeat)
+    }
+
+    /// `sound(from:to:)` over a window of the line shifted `aheadTicks` on,
+    /// wrapped round the figure.
+    private func soundAhead(from: Double, to: Double) {
+        let length = Double(draft.lengthTicks)
+        guard length > 0, to > from else { return }
+        let ahead = aheadTicks
+        var a = (from + ahead).truncatingRemainder(dividingBy: length)
+        if a < 0 { a += length }
+        var rest = min(to - from, length)
+        while rest > 0 {
+            let b = min(length, a + rest)
+            sound(from: a, to: b)
+            rest -= b - a
+            a = 0
+        }
     }
 
     /// Start the clock under the line, for playing or recording.
@@ -390,15 +418,9 @@ final class CreateKotekViewModel {
         let length = Double(draft.lengthTicks)
         // The figure can shrink under the playhead when its last note is
         // taken out; pick it up from the top.
-        var from = playhead < length ? playhead : 0
-        var to = from + step
-        if to >= length {
-            sound(from: from, to: length)
-            from = 0
-            to = (to - length).truncatingRemainder(dividingBy: length)
-        }
-        sound(from: from, to: to)
-        playhead = to
+        let from = playhead < length ? playhead : 0
+        soundAhead(from: from, to: from + step)
+        playhead = (from + step).truncatingRemainder(dividingBy: length)
     }
 
     /// Everything that starts in `from ..< to`. Half-open, so a stroke on the

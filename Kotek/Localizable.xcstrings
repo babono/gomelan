@@ -5141,6 +5141,16 @@
         }
       }
     },
+    "Raise it if the bilah sound after their notes land, lower it if before." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naikkan kalau suara bilah terdengar setelah notnya mendarat, turunkan kalau sebelumnya."
+          }
+        }
+      }
+    },
     "Re-align keys" : {
       "comment" : "Button title for the Re-align keys action.",
       "extractionState" : "stale",
@@ -5712,6 +5722,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih gangsa ini"
+          }
+        }
+      }
+    },
+    "Sound ahead of the notes" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara mendahului not"
           }
         }
       }
