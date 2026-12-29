@@ -1,5 +1,5 @@
 // Gangsa strike controller: multi-piezo hit detection + plug detection +
-// Bluetooth LE to the Gomelan iOS app (PRD §3.6).
+// Bluetooth LE to the Kotek iOS app (PRD §3.6).
 // Board: ESP32 Dev Module, Upload Speed 115200
 //
 // What changed from gangsa_ble.ino:

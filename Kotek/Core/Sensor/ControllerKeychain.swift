@@ -5,7 +5,7 @@
 //  A controller's secrets, by hardware ID: the owner key this phone handed it
 //  when it set the PIN, and the PIN as last typed. In iCloud Keychain
 //  (synchronizable), so they follow the Apple ID to a new iPhone or an iPad —
-//  not the Gomelan account, which is a guest that a reinstall throws away.
+//  not the Kotek account, which is a guest that a reinstall throws away.
 //
 //  Not `Defaults`: the owner key is the only proof of ownership short of
 //  opening the enclosure and holding BOOT.

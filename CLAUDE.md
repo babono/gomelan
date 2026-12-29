@@ -1,4 +1,4 @@
-# Gomelan
+# Kotek
 
 An iPhone app that turns a real Balinese *gangsa* into a guided practice surface. Notes fall
 onto a drawn gangsa (the waterfall) and say what to play next; a strike controller — a sensor
@@ -9,8 +9,8 @@ bilah and the microphone timing it, an overlay on the live feed. That camera pla
 setup screens, its tests, the vision pipeline and its Core ML models — was taken out in
 November 2026. Comments that mention it are history; there is no camera in the app.
 
-Product name is **Gomelan**; the Xcode target, folder and bundle name are **`Kotek`**.
-(Some older references in the repo use `gomelan` as the target name — that rename is done.)
+The app is called **Kotek** everywhere: to players, and as the Xcode target, folder and bundle name.
+("Gomelan" was the project's old name. The GitHub repo is `babono/kotek-ios`.)
 
 `documentation/prd.md` is the spec. Source comments cite it by section (§5.1, §13.4, …), so
 read it alongside the code rather than after it.

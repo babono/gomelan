@@ -1,4 +1,4 @@
-# Gomelan v2 — Product Requirements Document
+# Kotek v2 — Product Requirements Document
 
 **Version:** 2.0 draft (for team review)
 **Platform:** iOS 26.5+, iPhone and iPad, landscape
@@ -31,7 +31,7 @@
 
 **Positioning:** *Play gamelan anywhere — no sekaa required.*
 
-**What v2 is:** Gomelan reads the strikes on a real gangsa through vibration sensors and shows the kotekan as a **waterfall** — notes falling onto a drawn gangsa, the way players already read notation. You can learn either half alone, **play the interlock with a partner**, **write your own figures** in Kotek Studio, and keep your progress across devices with an account.
+**What v2 is:** Kotek reads the strikes on a real gangsa through vibration sensors and shows the kotekan as a **waterfall** — notes falling onto a drawn gangsa, the way players already read notation. You can learn either half alone, **play the interlock with a partner**, **write your own figures** in Kotek Studio, and keep your progress across devices with an account.
 
 **Design constraint** (unchanged): technology stays in a support role. The app helps someone take a first step; it does not replace a teacher. The framing is *before* a teacher, not *instead of* one.
 
@@ -374,7 +374,7 @@ Removed: Permissions (camera/mic), Framing, Aligning, Calibration, Strike baseli
 - **Permissions:** Bluetooth (sensors), Local Network (two-device coop). Camera and microphone strings removed with the features.
 - **Privacy:** manifest declares User ID, Name, Other User Content (linked, not tracking, app functionality). App Store Connect answers must match.
 - **Review notes:** sign-in is optional (*Continue as guest*); account deletion is at Settings → Account; the app works with an **external sensor kit** — include a **demo video** of a sensor session, and note the **play-along mode** that works without it.
-- **Hardware:** state in the description that scoring needs the Gomelan sensor kit, and how to get one.
+- **Hardware:** state in the description that scoring needs the Kotek sensor kit, and how to get one.
 
 ---
 
