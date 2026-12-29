@@ -1,4 +1,4 @@
-# Gomelan — Product Requirements Document
+# Kotek — Product Requirements Document
 
 **Version:** 0.6 (adds the strike controller — 14 inputs, shared between gangsa, stored on Supabase: §3.6, Flows D–E, §7, §8, §13.5)
 **Platform:** iOS 17+, iPhone only
@@ -37,7 +37,7 @@ The full v1 architecture described in this document is built and compiles clean.
 > Empower young Balinese who want to relearn gamelan by turning a real instrument into something they can approach alone — guided, before there's a teacher or a community to join.
 
 **What this app does:**
-Gomelan is an iPhone app that turns a real gangsa into a guided learning surface. The phone is mounted on a stand above the instrument, looking down. The app overlays visual guidance onto the live camera feed — showing which key to strike and when — and listens through the microphone to judge whether the user hit the right key at the right time.
+Kotek is an iPhone app that turns a real gangsa into a guided learning surface. The phone is mounted on a stand above the instrument, looking down. The app overlays visual guidance onto the live camera feed — showing which key to strike and when — and listens through the microphone to judge whether the user hit the right key at the right time.
 
 **Positioning line:** *Play gamelan anywhere — no sekaa required.*
 
@@ -747,8 +747,8 @@ Everything below is implementation detail a developer needs before opening Xcode
 
 | Setting | Value |
 |---|---|
-| Project name | Gomelan |
-| Bundle ID | `com.{team}.gomelan` |
+| Project name | Kotek |
+| Bundle ID | `com.{team}.kotek` |
 | Minimum deployment | iOS 17.0 |
 | Devices | iPhone only |
 | Interface | SwiftUI |
@@ -758,9 +758,9 @@ Everything below is implementation detail a developer needs before opening Xcode
 
 ```xml
 <key>NSCameraUsageDescription</key>
-<string>Gomelan uses the camera to see your gangsa and show you which key to play.</string>
+<string>Kotek uses the camera to see your gangsa and show you which key to play.</string>
 <key>NSMicrophoneUsageDescription</key>
-<string>Gomelan listens to your gangsa so it can tell which key you played.</string>
+<string>Kotek listens to your gangsa so it can tell which key you played.</string>
 ```
 
 **Capabilities:** none required. No network, no accounts, no HealthKit.

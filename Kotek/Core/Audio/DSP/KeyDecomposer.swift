@@ -5,7 +5,7 @@
 //  Which keys are sounding right now, and how strongly — the polyphonic
 //  counterpart to KeyClassifier's single-winner cosine match.
 //
-//  Gomelan identifies keys by SIGHT: the camera knows where each bilah is, so
+//  Kotek identifies keys by SIGHT: the camera knows where each bilah is, so
 //  it answers "which key" by location and never has to tell two pitches apart.
 //  Sound answers "when", and whether a strike was real. That split is why the
 //  per-key audio templates went unused.
