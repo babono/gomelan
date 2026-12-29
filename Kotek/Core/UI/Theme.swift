@@ -275,8 +275,13 @@ enum Theme {
     /// "77%" from 0.77, in the reader's own number style. A percent built by
     /// hand as `"\(n)%"` is right in English and wrong in languages that
     /// space or place the sign differently.
+    ///
+    /// Rounded DOWN. Rounded to nearest, 99.6% showed as 100% — a session
+    /// with misses in it reading as flawless (November 2026). 100% is only
+    /// ever every stroke perfect. The nudge keeps 0.29 × 100 = 28.999… at 29.
     nonisolated static func percentLabel(_ fraction: Double) -> String {
-        fraction.formatted(.percent.precision(.fractionLength(0)))
+        let whole = (fraction * 100 + 1e-9).rounded(.down) / 100
+        return whole.formatted(.percent.precision(.fractionLength(0)))
     }
 
     // R The approach-track geometry lived here — strike line at 0.15, three

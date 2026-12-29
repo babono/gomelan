@@ -152,6 +152,9 @@ final class GangsaSensor: NSObject {
     private(set) var seenDevices: [String] = []
     /// Main-actor callback for every hit, before it is appended to `hits`.
     var onHit: ((Hit) -> Void)?
+    /// Every LEVEL packet, 0…1 per input, as it arrives (50 Hz) — for the
+    /// sensor test's scope, which keeps the history `levels` does not.
+    var onLevels: (([Double]) -> Void)?
     private(set) var access: Access = .open
     /// Why the last PIN didn't take, for the prompt. Nil once one does.
     private(set) var pinError: String?
@@ -618,6 +621,7 @@ final class GangsaSensor: NSObject {
         }
         guard !levels.isEmpty else { return }
         levels = (0 ..< levels.count).map { $0 < b.count ? Double(b[$0]) / 255 : 0 }
+        onLevels?(levels)
     }
 }
 

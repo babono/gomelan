@@ -52,6 +52,11 @@ private struct CoopPlayContentView: View {
                         PauseStage(resumeCount: vm.resumeCount, onResume: vm.resume, onQuit: vm.leave)
                     }
                 }
+                // In the gap between the two lanes' headers.
+                .overlay(alignment: .top) {
+                    VoiceCaption(text: voiceCaptionText)
+                        .padding(.top, 4)
+                }
         }
         .background(Theme.ground.ignoresSafeArea())
         .contentShape(Rectangle())
@@ -97,15 +102,51 @@ private struct CoopPlayContentView: View {
                     systemImage: "hand.raised"
                 )
                 .fixedSize()
+                // As in solo: on the pause screen, where turning it on asks
+                // for the microphone.
+                AppIconButton(
+                    systemImage: vm.voiceOn ? "mic.fill" : "mic.slash",
+                    label: vm.voiceOn ? "Voice commands on" : "Voice commands off",
+                    prominence: vm.voiceOn ? .primary : .secondary,
+                    size: .compact
+                ) { vm.voiceOn.toggle() }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Theme.deep.opacity(0.92), in: RoundedRectangle(cornerRadius: Theme.radius))
             .transition(.opacity)
         } else {
-            title
-                .frame(minHeight: 34)
-                .transition(.opacity)
+            HStack(spacing: 10) {
+                title
+                if vm.voiceOn, vm.voice.state == .listening {
+                    Image(systemName: "mic.fill")
+                        .font(.symbol(12))
+                        .foregroundStyle(Theme.goldText)
+                        .accessibilityLabel("Listening for voice commands")
+                }
+            }
+            .frame(minHeight: 34)
+            .transition(.opacity)
+        }
+    }
+
+    /// The last command, or, paused, what to say — see
+    /// `WaterfallPlayView.voiceCaptionText`.
+    private var voiceCaptionText: String? {
+        if let caption = vm.voiceCaption { return caption }
+        guard vm.voiceOn, vm.paused, vm.resumeCount == nil else { return nil }
+        switch vm.voice.state {
+        case .preparing:
+            if let progress = vm.voice.downloadProgress {
+                return String(localized: "Downloading voice commands… \(Theme.percentLabel(progress))")
+            }
+            return String(localized: "Getting voice commands ready…")
+        case let .unavailable(reason): return reason
+        case .listening:
+            return vm.voice.language == .english
+                ? String(localized: "Say “slower”, “faster”, “switch”, “pause”, “restart” or “end”")
+                : String(localized: "Say “pelan”, “cepat”, “tukar”, “jeda”, “ulangi” or “selesai”")
+        case .off: return nil
         }
     }
 }

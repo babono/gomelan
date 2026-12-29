@@ -176,7 +176,7 @@ final class CreateKotekViewModel {
         cue.start()
         sensor.onHit = { [weak self] hit in
             guard let self, let key = key(forInput: hit.input) else { return }
-            record(key: key)
+            record(key: key, sounds: false)
         }
         take = []
         draft.beginGroup()
@@ -203,17 +203,21 @@ final class CreateKotekViewModel {
     /// A hit: written in the snap step the line is in, for the half being
     /// written. Not the nearest line: past the middle of a step that was the
     /// next one, so a stroke played on a beat could land on the beat after.
-    func record(key: Int) {
+    ///
+    /// `sounds` false for a sensor hit: the real bilah has just rung, and the
+    /// sample after it — late by the controller's link — was a second, later
+    /// stroke of every one. A tap on the drawn gangsa has no sound of its own.
+    func record(key: Int, sounds: Bool = true) {
         let draft = draft
         // In the count, only the last half step still lands, on the line's
         // start; anything earlier is only heard.
         let at = lead > 0 && lead <= Double(snap.ticks) / 2 ? playhead : playhead - lead
         let tick = Int((at / Double(snap.ticks)).rounded(.down)) * snap.ticks
-        guard tick >= 0 else { return audition(key) }
+        guard tick >= 0 else { return sounds ? audition(key) : () }
         draft.edit { draft.set(half: writing, tick: tick, key: key, length: snap.ticks) }
         draft.source = .automatic
         take.insert(tick)
-        audition(key)
+        if sounds { audition(key) }
     }
 
     /// A controller is connected, so recording has something to listen to.
@@ -330,7 +334,35 @@ final class CreateKotekViewModel {
         if playhead >= Double(draft.lengthTicks) { playhead = 0 }
         cue.start()
         playing = true
+        // What falls in the lead runs out now, or the first notes would
+        // never sound: the line only sounds what lies ahead of it.
+        soundAhead(from: playhead - aheadTicks, to: playhead)
         run()
+    }
+
+    /// The playback's sounds go out this far ahead of the line, in ticks —
+    /// `CuePlayer.outputLeadMs`, as the waterfall's do, so a stroke is heard
+    /// as the line reaches it rather than after. Not while recording: a take
+    /// sounds what you play as you play it.
+    private var aheadTicks: Double {
+        cue.outputLeadMs / 1000 * Double(draft.bpm) * tempoScale / 60 * Double(KotekanDraft.ticksPerBeat)
+    }
+
+    /// `sound(from:to:)` over a window of the line shifted `aheadTicks` on,
+    /// wrapped round the figure.
+    private func soundAhead(from: Double, to: Double) {
+        let length = Double(draft.lengthTicks)
+        guard length > 0, to > from else { return }
+        let ahead = aheadTicks
+        var a = (from + ahead).truncatingRemainder(dividingBy: length)
+        if a < 0 { a += length }
+        var rest = min(to - from, length)
+        while rest > 0 {
+            let b = min(length, a + rest)
+            sound(from: a, to: b)
+            rest -= b - a
+            a = 0
+        }
     }
 
     /// Start the clock under the line, for playing or recording.
@@ -386,15 +418,9 @@ final class CreateKotekViewModel {
         let length = Double(draft.lengthTicks)
         // The figure can shrink under the playhead when its last note is
         // taken out; pick it up from the top.
-        var from = playhead < length ? playhead : 0
-        var to = from + step
-        if to >= length {
-            sound(from: from, to: length)
-            from = 0
-            to = (to - length).truncatingRemainder(dividingBy: length)
-        }
-        sound(from: from, to: to)
-        playhead = to
+        let from = playhead < length ? playhead : 0
+        soundAhead(from: from, to: from + step)
+        playhead = (from + step).truncatingRemainder(dividingBy: length)
     }
 
     /// Everything that starts in `from ..< to`. Half-open, so a stroke on the

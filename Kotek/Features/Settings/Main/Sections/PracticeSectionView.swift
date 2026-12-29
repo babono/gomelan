@@ -7,12 +7,14 @@
 //  without stopping; here is where they are found when not playing.
 //
 
+import FactoryKit
 import SwiftUI
 
 struct PracticeSectionView: View {
     @Bindable var app: AppState
     /// The waterfall's own switch reads this key when a session starts.
     @AppStorage("voiceCommands") private var voiceCommands = false
+    @State private var bass = CuePlayer.bassGainDb
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -29,6 +31,27 @@ struct PracticeSectionView: View {
                 }
                 SettingsRow(title: "Voice commands", subtitle: voiceHint) {
                     Toggle("Voice commands", isOn: $voiceCommands).toggleStyle(.app).labelsHidden()
+                }
+            }
+
+            SettingsGroup(header: "Sound") {
+                SettingsRow(
+                    title: "Bass",
+                    subtitle: "Turn it down if a speaker booms on the gong and the low bilah.",
+                    divider: false
+                ) {
+                    HStack(spacing: 10) {
+                        Slider(value: $bass, in: CuePlayer.bassRange, step: 1)
+                            .tint(Theme.primary)
+                            .frame(width: 180)
+                            .accessibilityLabel(Text("Bass"))
+                        // A reading, not prose: not translated.
+                        Text(verbatim: "\(bass > 0 ? "+" : "")\(Int(bass).formatted()) dB")
+                            .font(.sans(14).monospacedDigit())
+                            .foregroundStyle(Theme.cream.opacity(0.7))
+                            .frame(minWidth: 52, alignment: .trailing)
+                    }
+                    .onChange(of: bass) { _, db in Container.shared.cueService().setBass(db: db) }
                 }
             }
 

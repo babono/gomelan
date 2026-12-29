@@ -44,8 +44,8 @@ final class VoiceCommandListener {
     private var resultsTask: Task<Void, Never>?
     private var configurationObserver: NSObjectProtocol?
 
-    /// The utterance (by where it starts) and the command last acted on.
-    private var lastUtterance: CMTime?
+    /// The audio the command last acted on was heard in, and the command.
+    private var lastUtterance: CMTimeRange?
     private var lastCommand: VoiceCommand?
     private var lastFiredAt: Double = 0
 
@@ -288,11 +288,16 @@ final class VoiceCommandListener {
         guard let command = heard.lazy.compactMap({ VoiceCommand(heard: String($0.characters), in: language) }).first
         else { return }
         let now = CACurrentMediaTime()
-        // The same command again in the same utterance is that utterance
-        // firming up, not a second command. The time check covers the moment
-        // it is finalised and comes back under a slightly different start.
-        let repeated = command == lastCommand && (result.range.start == lastUtterance || now - lastFiredAt < 1)
-        lastUtterance = result.range.start
+        // The same command again over the same stretch of audio is that
+        // utterance firming up, not a second command. By overlap, not by
+        // start: matched on its start, a final result that came back over a
+        // slightly different range more than a second on was taken for a
+        // second "switch" — and a second switch is the first one undone, so
+        // the half flipped to sangsih and straight back to polos. The time
+        // check stays for the gap between an utterance and its finalisation.
+        let sameAudio = lastUtterance.map { !$0.intersection(result.range).isEmpty } ?? false
+        let repeated = command == lastCommand && (sameAudio || now - lastFiredAt < 1.5)
+        lastUtterance = result.range
         guard !repeated else { return }
         lastCommand = command
         lastFiredAt = now

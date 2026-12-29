@@ -44,6 +44,26 @@
         }
       }
     },
+    "Clear the hits" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus pukulan"
+          }
+        }
+      }
+    },
+    "Connect a controller to see its sensors" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubungkan controller untuk melihat sensornya"
+          }
+        }
+      }
+    },
     "Copied %@ to %@. It's on that gangsa's rail now." : {
       "localizations" : {
         "id" : {
@@ -114,12 +134,42 @@
         }
       }
     },
+    "Hold the scope" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahan grafik"
+          }
+        }
+      }
+    },
+    "Input %lld · bilah %lld" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input %1$lld · bilah %2$lld"
+          }
+        }
+      }
+    },
     "Its name and notes open once you're signed in." : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nama dan not-notnya terbuka setelah kamu masuk."
+          }
+        }
+      }
+    },
+    "Run the scope" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jalankan grafik"
           }
         }
       }
@@ -150,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tautan ini kosong"
+          }
+        }
+      }
+    },
+    "unplugged" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tidak terpasang"
           }
         }
       }
@@ -5081,6 +5141,46 @@
         }
       }
     },
+    "Raise it if the bilah sound after their notes land, lower it if before." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naikkan kalau suara bilah terdengar setelah notnya mendarat, turunkan kalau sebelumnya."
+          }
+        }
+      }
+    },
+    "Bass" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bass"
+          }
+        }
+      }
+    },
+    "Sound" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara"
+          }
+        }
+      }
+    },
+    "Turn it down if a speaker booms on the gong and the low bilah." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turunkan kalau speaker terlalu menggelegar di gong dan bilah rendah."
+          }
+        }
+      }
+    },
     "Re-align keys" : {
       "comment" : "Button title for the Re-align keys action.",
       "extractionState" : "stale",
@@ -5572,6 +5672,16 @@
         }
       }
     },
+    "Say “pelan”, “cepat”, “tukar”, “jeda”, “ulangi” or “selesai”" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapkan “pelan”, “cepat”, “tukar”, “jeda”, “ulangi”, atau “selesai”"
+          }
+        }
+      }
+    },
     "Say “slower”, “faster” or “pause”." : {
       "localizations" : {
         "id" : {
@@ -5588,6 +5698,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ucapkan “slower”, “faster”, “polos”, “sangsih”, “pause”, “restart”, atau “end”"
+          }
+        }
+      }
+    },
+    "Say “slower”, “faster”, “switch”, “pause”, “restart” or “end”" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapkan “slower”, “faster”, “switch”, “pause”, “restart”, atau “end”"
           }
         }
       }
@@ -5632,6 +5752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilih gangsa ini"
+          }
+        }
+      }
+    },
+    "Sound ahead of the notes" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara mendahului not"
           }
         }
       }

@@ -23,7 +23,8 @@ import SwiftUI
 final class CoopPlayViewModel {
     struct Lane: Identifiable {
         let id: Int
-        let player: CoopPlayer
+        /// A var for "switch", which swaps the two players' halves.
+        var player: CoopPlayer
         let profile: InstrumentProfile
         let engine = PlayEngine()
 
@@ -36,7 +37,7 @@ final class CoopPlayViewModel {
     let cue: CuePlayer
     let kotekan: Kotekan?
     /// In seat order, left to right.
-    let lanes: [Lane]
+    private(set) var lanes: [Lane]
     private let displayLink = DisplayLink()
 
     var paused = false
@@ -50,6 +51,22 @@ final class CoopPlayViewModel {
     /// polos on the left, each sounding its own half.
     private let watching: Bool
     private var live = false
+
+    /// Voice commands, as in solo and on the same switch (`voiceCommands`):
+    /// in coop both players' hands are on the panggul. Not in Learn's Watch,
+    /// which nobody plays along to.
+    let voice = VoiceCommandListener()
+    var voiceOn: Bool = Defaults.bool("voiceCommands", false) {
+        didSet {
+            Defaults.set("voiceCommands", voiceOn)
+            if voiceOn { voice.start() } else { voice.stop() }
+        }
+    }
+
+    /// What was heard and done, for a moment over the stage — see
+    /// `WaterfallPlayViewModel.voiceCaption`.
+    private(set) var voiceCaption: String?
+    private var captionTask: Task<Void, Never>?
 
     init(app: AppState, cue: CuePlayer = Container.shared.cueService(), watching: Bool = false) {
         self.app = app
@@ -76,29 +93,9 @@ final class CoopPlayViewModel {
     // MARK: - Lifecycle
 
     func setup() {
-        guard let kotekan else { return }
+        guard kotekan != nil else { return }
         live = true
-        // Watching, nobody plays along, so the halves are heard.
-        let guideVoices = watching || (app.coop?.guideVoices ?? false)
-        for lane in lanes {
-            let engine = lane.engine
-            engine.cue = cue
-            engine.colotomicAudible = lane.id == 0
-            engine.partnerAudible = false
-            engine.yourVoiceAudible = guideVoices
-            // Polos from the left of the stereo field, sangsih from the right,
-            // whoever sits where — the halves read as two players by ear too.
-            engine.yourPan = lane.player.half == .polos ? -0.32 : 0.32
-            // No partner half in either lane: the partner is the other lane,
-            // drawn in full beside it, not a ghost inside this one.
-            engine.configure(
-                song: kotekan.makeSong(half: lane.player.half, cycles: 1),
-                profile: lane.profile,
-                // Watching is the figure as written; coop plays at the pair's speed.
-                tempoScale: watching ? 1 : app.tempoScale,
-                judging: false
-            )
-        }
+        configureLanes()
 
         // One stamp for both — see `PlayEngine.start(at:)`. The cue player
         // goes up first, as `start()` does, so its boot is not on the clock.
@@ -114,6 +111,39 @@ final class CoopPlayViewModel {
             }
         }
         displayLink.start()
+        if !watching {
+            voice.onCommand = { [weak self] in self?.heard($0) }
+            if voiceOn { voice.start() }
+        }
+    }
+
+    private func configureLanes() {
+        guard let kotekan else { return }
+        // Watching, nobody plays along, so the halves are heard.
+        let guideVoices = watching || (app.coop?.guideVoices ?? false)
+        for lane in lanes {
+            let engine = lane.engine
+            engine.cue = cue
+            engine.colotomicAudible = lane.id == 0
+            engine.partnerAudible = false
+            engine.yourVoiceAudible = guideVoices
+            // Polos from the left of the stereo field, sangsih from the right,
+            // whoever sits where — the halves read as two players by ear too.
+            engine.yourPan = Self.pan(lane.player.half)
+            // No partner half in either lane: the partner is the other lane,
+            // drawn in full beside it, not a ghost inside this one.
+            engine.configure(
+                song: kotekan.makeSong(half: lane.player.half, cycles: 1),
+                profile: lane.profile,
+                // Watching is the figure as written; coop plays at the pair's speed.
+                tempoScale: watching ? 1 : app.tempoScale,
+                judging: false
+            )
+        }
+    }
+
+    private static func pan(_ half: KotekanHalf) -> Float {
+        half == .polos ? -0.32 : 0.32
     }
 
     func teardown() {
@@ -123,6 +153,9 @@ final class CoopPlayViewModel {
         live = false
         resumeTask?.cancel()
         displayLink.stop()
+        voice.onCommand = nil
+        voice.stop()
+        captionTask?.cancel()
         cue.stop()
     }
 
@@ -206,5 +239,82 @@ final class CoopPlayViewModel {
         guard phase != .active else { return }
         cancelResume()
         pause()
+    }
+
+    /// From the top, both lanes on one stamp, as `setup` starts them.
+    func restart() {
+        guard live else { return }
+        cancelResume()
+        paused = false
+        cue.stopKeySamples()
+        configureLanes()
+        let now = CACurrentMediaTime()
+        for lane in lanes {
+            lane.engine.start(at: now)
+        }
+        displayLink.start()
+    }
+
+    /// The two players trade halves without the clock stopping, as a change
+    /// of half does in solo (`PlayEngine.setHalf`). The setup keeps it, so
+    /// the next session starts as they left this one.
+    func swapHalves() {
+        guard let kotekan else { return }
+        for i in lanes.indices {
+            let half = lanes[i].player.half.other
+            lanes[i].player.half = half
+            lanes[i].engine.yourPan = Self.pan(half)
+            lanes[i].engine.setHalf(song: kotekan.makeSong(half: half, cycles: 1), partner: nil)
+        }
+        app.coop?.swapHalves()
+    }
+
+    // MARK: - Voice
+
+    /// Solo's commands, less the ones that name one player's half: "polos"
+    /// said to two players is nobody's in particular. "Switch" swaps both.
+    private func heard(_ command: VoiceCommand) {
+        guard live else { return }
+        switch command {
+        case .slower, .faster, .normalSpeed:
+            let scales = Theme.tempoScales
+            let i = scales.firstIndex(of: app.tempoScale) ?? scales.firstIndex(of: 1) ?? 0
+            let next = switch command {
+            case .slower: scales[max(0, i - 1)]
+            case .faster: scales[min(scales.count - 1, i + 1)]
+            default: 1.0
+            }
+            app.tempoScale = next
+            say(command, Theme.tempoLabel(next))
+        case .switchHalf:
+            swapHalves()
+            say(command, nil)
+        case .pause:
+            guard !paused, clock.msUntilFirstNote == nil else { return }
+            pause()
+            say(command, nil)
+        case .resume:
+            guard paused, resumeCount == nil else { return }
+            resume()
+            say(command, nil)
+        case .restart:
+            restart()
+            say(command, nil)
+        case .end:
+            say(command, nil)
+            leave()
+        case .half, .next:
+            return
+        }
+    }
+
+    private func say(_ command: VoiceCommand, _ detail: String?) {
+        voiceCaption = ["“\(command.title)”", detail].compactMap(\.self).joined(separator: " · ")
+        captionTask?.cancel()
+        captionTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled else { return }
+            self?.voiceCaption = nil
+        }
     }
 }
