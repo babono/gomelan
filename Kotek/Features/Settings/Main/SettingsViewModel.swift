@@ -54,9 +54,14 @@ final class SettingsViewModel {
     }
 
     /// Confirmed in the dialog; Apple's sheet is the second confirmation, and
-    /// closing it calls the whole thing off.
+    /// closing it calls the whole thing off. A guest has no Apple ID to ask
+    /// for, so the dialog is all there is.
     func deleteAccount() {
         Task {
+            guard app.account == .apple else {
+                await app.deleteAccount(appleAuthorizationCode: nil)
+                return
+            }
             do {
                 guard let code = try await reauthorization.authorizationCode() else { return }
                 await app.deleteAccount(appleAuthorizationCode: code)

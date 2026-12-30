@@ -242,8 +242,8 @@ good 7th frame ("Kipli tells you where to polish").
 
 ## 5. App Privacy (changed since v1 — v1 said "no data collected")
 
-**Data is collected** for signed-in players only (Sign in with Apple; guests
-keep everything on the device). Not used for tracking. For each type below:
+**Data is collected** for everyone: a guest's goes up too, under a random ID
+with no name. Not used for tracking. For each type below:
 *linked to the user*, purpose **App Functionality** only.
 
 | Category | Type | What it is |
@@ -264,14 +264,13 @@ what the label shows, so 2.0.0's label was already right.
 
 **Privacy policy** (must be at a public URL; update v1's):
 
-> Kotek works without an account. As a guest, everything — your gangsa, its
-> photo and recorded sounds, your patterns and practice records — stays on
-> your device and is deleted with the app.
+> Kotek works without signing in. What you save — your gangsa, its photo and
+> recorded sounds, your patterns and practice records — is stored on our
+> server (Supabase). As a guest it is kept under a random ID, with no name or
+> email, and only your device can open it.
 >
-> If you sign in with Apple, Kotek stores your account ID, the name you
-> choose to share, and that same data (gangsa setups, photos, recorded bilah
-> sounds, patterns and practice records) on our server (Supabase), so it is
-> there on all your devices. It is used only to run the app: no analytics,
+> If you sign in with Apple, we also store your account ID and the name you
+> choose to share, and your data is there on all your devices. It is used only to run the app: no analytics,
 > no advertising, no tracking, and it is never sold or shared.
 >
 > The microphone is used to record your bilah when you add a gangsa, and
@@ -280,9 +279,9 @@ what the label shows, so 2.0.0's label was already right.
 > strike controller. Session feedback is written on your device by Apple
 > Intelligence.
 >
-> Delete your account any time in Settings → Account → Delete account: your
-> data is removed from our server and your Sign in with Apple link is
-> revoked. Questions: <your email>.
+> Delete your account any time in Settings → Account → Delete account, as a
+> guest too: your data is removed from our server and, if you signed in with
+> Apple, that link is revoked. Questions: <your email>.
 
 ## 6. Sign-in and age rating
 
@@ -311,6 +310,6 @@ what the label shows, so 2.0.0's label was already right.
 > Scoring needs the strike controller, which is optional hardware; a video of
 > a session with it on a real gangsa: <link to an unlisted video>.
 >
-> Account deletion: Settings → Account → Delete account (signed-in users).
+> Account deletion: Settings → Account → Delete account (guests too).
 > Microphone: recording each bilah's sound when adding a gangsa, and voice
 > commands, processed on the device. Bluetooth: the strike controller.

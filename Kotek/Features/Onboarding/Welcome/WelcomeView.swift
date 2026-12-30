@@ -216,7 +216,7 @@ struct WelcomeView: View {
                 .fixedSize()
             }
 
-            Text(app.accountError ?? String(localized: "As a guest, your progress stays on this iPhone only."))
+            Text(app.accountError ?? String(localized: "As a guest, only this device can open your progress."))
                 .font(.sans(13))
                 .foregroundStyle(app.accountError == nil ? Theme.paperText : Theme.miss)
                 .padding(.top, 8)

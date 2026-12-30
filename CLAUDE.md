@@ -38,6 +38,13 @@ Bump `CURRENT_PROJECT_VERSION` in `project.yml` for **every** TestFlight upload;
 Connect rejects a build number it has already seen for the marketing version, and it does so
 at the *end* of the upload.
 
+## Catching up with Android
+
+**"Catch up with Android"** means the briefs for what iOS still lacks. Run `git -C ~/Dev/kotek-android fetch`, then
+`git -C ~/Dev/kotek-android ls-tree --name-only origin/main docs/` and read each `docs/ios-*.md` with
+`git -C ~/Dev/kotek-android show origin/main:<path>`. That repo is read-only from here. When one is on `main` here,
+say so, so its brief can be deleted there.
+
 ## Conventions
 
 - **iOS 26.5, landscape-locked, `@Observable`** (not Combine/`ObservableObject`).
