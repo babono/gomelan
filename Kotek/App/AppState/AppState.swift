@@ -209,10 +209,13 @@ final class AppState {
     /// The label for the busy scrim while a sign-in is in flight.
     var accountBusy: String?
     var accountError: String?
-    /// Set when a guest tries to link an Apple ID that already has an account;
+    /// Set when a guest tries to link an Apple ID or Google account that already
+    /// has an account;
     /// Settings asks before `confirmSwitch` drops this phone's progress.
     var pendingSwitch: AuthRepository.AccountExists?
-    /// The profile an Apple account carries. Nil for guests.
+    /// What the account can be signed in to with. Empty for guests.
+    var providers: Set<AuthRepository.Provider> = []
+    /// The profile an account carries. Nil for guests.
     var playerName: String?
     var playerAvatar: Avatar?
     /// Where the profile step goes when it is done: Settings when it was
@@ -295,7 +298,8 @@ final class AppState {
         applyKeySounds()
 
         account = Defaults.string("account").flatMap(Account.init)
-        if account == .apple { loadPlayer() }
+        auth.allowGuests(account == .guest)
+        if account == .signedIn { loadPlayer() }
         if account != nil { startSync() }
         #if DEBUG
             applyScreenshotScene()

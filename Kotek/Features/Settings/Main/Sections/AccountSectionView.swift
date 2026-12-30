@@ -2,8 +2,8 @@
 //  AccountSectionView.swift
 //  Kotek
 //
-//  Settings card for the account: a guest links an Apple ID here, an Apple
-//  account signs out here, and either can delete theirs.
+//  Settings card for the account: a guest signs in here, an account
+//  links Google and signs out here, and either can delete theirs.
 //
 
 import SwiftUI
@@ -17,18 +17,22 @@ struct AccountSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if app.account == .apple {
+            if app.account == .signedIn {
                 HStack(spacing: 14) {
                     AvatarView(avatar: app.playerAvatar, size: 56)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(app.playerName ?? String(localized: "No name yet"))
                             .font(.serif(22))
                             .foregroundStyle(Theme.heading)
-                        Label("Signed in with Apple", systemImage: "apple.logo")
-                            .font(.sans(13))
-                            .foregroundStyle(Theme.cream.opacity(0.62))
+                        if let signedInWith {
+                            Text(signedInWith)
+                                .font(.sans(13))
+                                .foregroundStyle(Theme.cream.opacity(0.62))
+                        }
                     }
                 }
+                // Google may have been linked on another device.
+                .task { try? await app.refreshProviders() }
 
                 FlowLayout(spacing: 10) {
                     AppButton(title: "Edit profile", systemImage: "person.crop.circle", size: .compact) {
@@ -36,6 +40,20 @@ struct AccountSectionView: View {
                     }
                     AppButton(title: "Sign out", systemImage: "rectangle.portrait.and.arrow.right", size: .compact) {
                         viewModel.showSignOutConfirm = true
+                    }
+                }
+
+                // Android signs in with Google only, so this is the way there.
+                if app.providers == [.apple] {
+                    HStack(spacing: 14) {
+                        Text("Link Google to use this account on Android too.")
+                            .font(.sans(14))
+                            .foregroundStyle(Theme.cream.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        GoogleSignInButton(title: "Link Google", size: .compact) {
+                            Task { await app.linkGoogle(from: .settings) }
+                        }
                     }
                 }
             } else {
@@ -69,16 +87,21 @@ struct AccountSectionView: View {
                 // Under the bubble, at its right edge: beside the words it
                 // squeezed them into a column, and inside the bubble it read
                 // as part of the message rather than the thing to tap.
-                AppleSignInButton(
-                    onToken: { token, nonce, name in
-                        Task { await app.linkApple(idToken: token, nonce: nonce, fullName: name, from: .settings) }
-                    },
-                    onError: { _ in
-                        app.accountError = String(localized: "Couldn't link your Apple ID. Try again.")
-                    },
-                    size: .compact,
-                    signIn: true
-                )
+                HStack(spacing: 10) {
+                    AppleSignInButton(
+                        onToken: { token, nonce, name in
+                            Task { await app.linkApple(idToken: token, nonce: nonce, fullName: name, from: .settings) }
+                        },
+                        onError: { _ in
+                            app.accountError = String(localized: "Couldn't link your Apple ID. Try again.")
+                        },
+                        size: .compact,
+                        signIn: true
+                    )
+                    GoogleSignInButton(size: .compact, signIn: true) {
+                        Task { await app.linkGoogle(from: .settings) }
+                    }
+                }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
 
@@ -132,6 +155,16 @@ struct AccountSectionView: View {
                 viewModel.showDeleteAccountConfirm = true
             }
             .padding(.top, 4)
+        }
+    }
+
+    /// What is really linked. Nothing until it is known.
+    private var signedInWith: LocalizedStringKey? {
+        switch app.providers {
+        case [.apple]: "Signed in with Apple"
+        case [.google]: "Signed in with Google"
+        case [.apple, .google]: "Apple and Google linked"
+        default: nil
         }
     }
 

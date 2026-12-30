@@ -13,12 +13,13 @@ import Supabase
 nonisolated struct SupabaseRepository {
     let client: SupabaseClient
 
-    /// Whether `userID()` may make a guest when nobody is signed in. Off from
-    /// the moment an account is being deleted until someone picks guest again:
-    /// a sync still under way would otherwise find no session, make a new
-    /// guest and upload to it what was just deleted. A lock, so every copy of
-    /// this struct shares the one answer.
-    private let guestsAllowed = OSAllocatedUnfairLock(initialState: true)
+    /// Whether `userID()` may make a guest when nobody is signed in: only
+    /// while the player is one, and not once they are being deleted. A sync
+    /// still under way would otherwise find no session, make a new guest and
+    /// upload to it what was just deleted; and an account whose session was
+    /// lost would carry on as an empty guest. A lock, so every copy of this
+    /// struct shares the one answer.
+    private let guestsAllowed = OSAllocatedUnfairLock(initialState: false)
 
     init() {
         client = Self.defaultClient()
@@ -63,7 +64,7 @@ nonisolated struct SupabaseRepository {
         }
         guard guestsAllowed.withLock({ $0 }) else { throw SignedOut() }
         let guest = try await client.auth.signInAnonymously().user.id
-        // Asked for before the deletion, answered after it, as a slow network
+        // Asked for before a deletion, answered after it, as a slow network
         // can: that guest is not wanted any more either.
         guard guestsAllowed.withLock({ $0 }) else {
             if client.auth.currentUser?.id == guest {

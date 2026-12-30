@@ -34,6 +34,36 @@
         }
       }
     },
+    "A shared kotekan is a link to your account. Sign in and anyone with the link can add a copy to their gangsa." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotekan yang dibagikan terhubung ke akunmu. Masuk dulu, lalu siapa pun yang punya tautannya bisa menambahkan salinannya ke gangsa mereka."
+          }
+        }
+      }
+    },
+    "Apple and Google linked" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terhubung dengan Apple dan Google"
+          }
+        }
+      }
+    },
+    "As a guest, only this device can open your gangsa and records. Sign in to keep them if you delete the app or change phones." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagai tamu, gangsa dan rekormu cuma bisa dibuka di perangkat ini. Masuk dulu supaya tetap aman kalau aplikasinya terhapus atau kamu ganti ponsel."
+          }
+        }
+      }
+    },
     "Choose the gangsa to copy %@ to. The copy is its own, so changing one leaves the other." : {
       "localizations" : {
         "id" : {
@@ -60,6 +90,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hubungkan controller untuk melihat sensornya"
+          }
+        }
+      }
+    },
+    "Continue with Google" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjutkan dengan Google"
           }
         }
       }
@@ -124,6 +164,26 @@
         }
       }
     },
+    "Couldn't link your Google account. Check your connection and try again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil menautkan akun Google-mu. Cek koneksimu, lalu coba lagi, ya."
+          }
+        }
+      }
+    },
+    "Couldn't sign in with Google. Check your connection and try again." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil masuk dengan Google. Cek koneksimu, lalu coba lagi, ya."
+          }
+        }
+      }
+    },
     "From %@" : {
       "localizations" : {
         "id" : {
@@ -164,12 +224,42 @@
         }
       }
     },
+    "Link Google" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tautkan Google"
+          }
+        }
+      }
+    },
+    "Link Google to use this account on Android too." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tautkan Google supaya akun ini bisa dipakai di Android juga."
+          }
+        }
+      }
+    },
     "Run the scope" : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jalankan grafik"
+          }
+        }
+      }
+    },
+    "Share: sign in" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiriman: masuk"
           }
         }
       }
@@ -184,12 +274,52 @@
         }
       }
     },
-    "Someone shared a kotekan with you! Link your Apple ID and I'll put it on your gangsa." : {
+    "Sign in with Google" : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada yang mengirimimu kotekan! Hubungkan Apple ID-mu, nanti aku taruh di gangsamu."
+            "value" : "Masuk dengan Google"
+          }
+        }
+      }
+    },
+    "Signed in with Google" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terhubung dengan Google"
+          }
+        }
+      }
+    },
+    "Someone shared a kotekan with you! Sign in and I'll put it on your gangsa." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada yang mengirimimu kotekan! Masuk dulu, nanti aku taruh di gangsamu."
+          }
+        }
+      }
+    },
+    "That Google account is already used by another Kotek account." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun Google itu sudah dipakai akun Kotek lain."
+          }
+        }
+      }
+    },
+    "This account already has progress" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun ini sudah punya progres"
           }
         }
       }
@@ -888,16 +1018,6 @@
         }
       }
     },
-    "A shared kotekan is a link to your account. Link an Apple ID and anyone with the link can add a copy to their gangsa." : {
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kotekan yang dibagikan terhubung ke akunmu. Hubungkan Apple ID, lalu siapa pun yang punya tautannya bisa menambahkan salinannya ke gangsa mereka."
-          }
-        }
-      }
-    },
     "About" : {
       "localizations" : {
         "id" : {
@@ -1138,18 +1258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebagai tamu, progresmu cuma bisa dibuka di perangkat ini."
-          }
-        }
-      }
-    },
-    "As a guest, only this device can open your gangsa and records. Link an Apple ID to keep them if you delete the app or change phones." : {
-      "comment" : "A description of how a guest's data is managed.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sebagai tamu, gangsa dan rekormu cuma bisa dibuka di perangkat ini. Tautkan Apple ID supaya tetap aman kalau aplikasinya terhapus atau kamu ganti ponsel."
           }
         }
       }
@@ -6046,17 +6154,6 @@
         }
       }
     },
-    "Share: sign in with Apple" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiriman: masuk dengan Apple"
-          }
-        }
-      }
-    },
     "Shared with you" : {
       "localizations" : {
         "id" : {
@@ -7011,16 +7108,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semuanya terdengar bagus.\nKetuk bilah mana saja untuk mendengarnya lagi."
-          }
-        }
-      }
-    },
-    "This Apple ID already has an account" : {
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple ID ini sudah punya akun"
           }
         }
       }

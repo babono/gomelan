@@ -236,7 +236,7 @@ final class ChooseKotekanViewModel {
     }
 
     func share(_ k: Kotekan) {
-        if app.account == .apple {
+        if app.account == .signedIn {
             shareURL = KotekanLink.url(for: k.id)
         } else {
             askSignInToShare = true

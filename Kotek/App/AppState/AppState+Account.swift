@@ -2,7 +2,7 @@
 //  AppState+Account.swift
 //  Kotek
 //
-//  Guest or Apple ID: the choice on the welcome screen, linking a guest up from
+//  Guest, Apple or Google: the choice on the welcome screen, linking up from
 //  Settings, signing out, and the one-time v2 reset. Nothing talks to Supabase
 //  until the choice is made — see `startSync`.
 //
@@ -14,7 +14,10 @@ import OSLog
 extension AppState {
     enum Account: String {
         case guest
-        case apple
+        /// With Apple, Google or both (`providers`). Saved as "apple", from when
+        /// that was the only one: phones out there hold that word, and another
+        /// would forget everyone who is signed in.
+        case signedIn = "apple"
     }
 
     /// Bumped when local data from an older release must not survive the
@@ -58,7 +61,6 @@ extension AppState {
     // MARK: - The Choice
 
     func continueAsGuest() {
-        auth.allowGuest()
         setAccount(.guest)
         startSync()
         begin()
@@ -72,12 +74,29 @@ extension AppState {
         defer { accountBusy = nil }
         do {
             try await auth.signInWithApple(idToken: idToken, nonce: nonce, linkingGuest: false)
-            setAccount(.apple)
+            setAccount(.signedIn)
             startSync()
-            await didSignInWithApple(fullName: fullName, returnTo: nil)
+            await didSignIn(fullName: fullName, returnTo: nil)
         } catch {
             accountError = String(localized: "Couldn't sign in with Apple. Check your connection and try again.")
             log.error("apple sign-in failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// The same, on Google's page.
+    func signInWithGoogle() async {
+        accountError = nil
+        accountBusy = String(localized: "Signing in…")
+        defer { accountBusy = nil }
+        do {
+            try await auth.signInWithGoogle()
+            setAccount(.signedIn)
+            startSync()
+            await didSignIn(fullName: auth.googleName, returnTo: nil)
+        } catch is WebSignIn.Closed {
+        } catch {
+            accountError = String(localized: "Couldn't sign in with Google. Check your connection and try again.")
+            log.error("google sign-in failed: \(error.localizedDescription)")
         }
     }
 
@@ -91,8 +110,8 @@ extension AppState {
         linkOrigin = origin
         do {
             try await auth.signInWithApple(idToken: idToken, nonce: nonce, linkingGuest: true)
-            setAccount(.apple)
-            await didSignInWithApple(fullName: fullName, returnTo: origin)
+            setAccount(.signedIn)
+            await didSignIn(fullName: fullName, returnTo: origin)
         } catch let existing as AuthRepository.AccountExists {
             pendingSwitch = existing
         } catch {
@@ -101,7 +120,48 @@ extension AppState {
         }
     }
 
-    /// The Apple ID already had an account, and the player chose it over the
+    /// Attach Google, to a guest as `linkApple` does, or to an account that
+    /// has only Apple so far — which is how an iPhone player gets to their
+    /// gangsa on Android.
+    func linkGoogle(from origin: Route) async {
+        let wasGuest = account == .guest
+        accountError = nil
+        accountBusy = String(localized: "Linking…")
+        defer { accountBusy = nil }
+        linkOrigin = origin
+        do {
+            try await auth.linkGoogle()
+            if wasGuest {
+                setAccount(.signedIn)
+                await didSignIn(fullName: auth.googleName, returnTo: origin)
+            } else {
+                loadPlayer()
+            }
+        } catch is WebSignIn.Closed {
+        } catch let existing as AuthRepository.AccountExists {
+            if wasGuest {
+                pendingSwitch = existing
+                return
+            }
+            // No switch for an account: its progress is not a guest's to drop,
+            // and two are never merged. Supabase says the same when it is this
+            // very account that has it, linked on another device.
+            try? await refreshProviders()
+            if !providers.contains(.google) {
+                accountError = String(localized: "That Google account is already used by another Kotek account.")
+            }
+        } catch {
+            accountError = String(localized: "Couldn't link your Google account. Check your connection and try again.")
+            log.error("google link failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Ask the server what is linked: it may have been done on another device.
+    func refreshProviders() async throws {
+        providers = try await auth.fetchProviders()
+    }
+
+    /// What they signed in with already had an account, and they chose it over the
     /// guest. No merge: two progress histories for one gangsa cannot be
     /// reconciled sensibly, so this phone's is dropped (it was warned).
     func confirmSwitch(_ existing: AuthRepository.AccountExists) async {
@@ -110,19 +170,21 @@ extension AppState {
         accountBusy = String(localized: "Switching…")
         defer { accountBusy = nil }
         do {
-            try await auth.switchToApple(existing)
+            try await auth.switchAccount(to: existing)
             wipeLocalData()
-            setAccount(.apple)
+            setAccount(.signedIn)
             startSync()
-            // No name: Apple only sends it the first time an Apple ID signs
-            // in to the app, and an existing account is by definition not that.
+            // No name from Apple, which only sends it the first time an Apple
+            // ID signs in to the app, and an existing account is by definition
+            // not that. Google's comes every time.
             // Back to Settings if that is where it started; anywhere else —
             // the results screen — showed progress that has just been wiped,
             // so carry on into the app instead.
-            await didSignInWithApple(fullName: nil, returnTo: linkOrigin == .settings ? .settings : nil)
+            await didSignIn(fullName: auth.googleName, returnTo: linkOrigin == .settings ? .settings : nil)
+        } catch is WebSignIn.Closed {
         } catch {
-            // The guest was signed out first, so a failure here leaves no one
-            // signed in. The local data is still here and syncs as a fresh
+            // With Apple the guest was signed out first, so a failure here
+            // leaves no one signed in. The local data is still here and syncs as a fresh
             // guest the next time anything is saved.
             accountError = String(localized: "Couldn't switch accounts. Check your connection and try again.")
             log.error("account switch failed: \(error.localizedDescription)")
@@ -147,11 +209,19 @@ extension AppState {
         accountBusy = String(localized: "Deleting account…")
         defer { accountBusy = nil }
         do {
-            try await auth.deleteAccount(appleAuthorizationCode: code)
+            // A sync still under way must not make a new guest to upload to.
+            auth.allowGuests(false)
+            // A guest who never got as far as the network has no session, and
+            // nothing on the server: the function would only refuse them.
+            // An account without one is not that, and is left to be refused.
+            if account != .guest || auth.hasSession {
+                try await auth.deleteAccount(appleAuthorizationCode: code)
+            }
             wipeLocalData()
             setAccount(nil)
             screen = .welcome
         } catch {
+            auth.allowGuests(account == .guest)
             accountError = String(localized: "Couldn't delete your account. Check your connection and try again.")
             log.error("account delete failed: \(error.localizedDescription)")
         }
@@ -180,20 +250,20 @@ extension AppState {
 
     // MARK: - Profile
 
-    /// After any Apple sign-in: keep Apple's name if it sent one, then ask for
-    /// the rest once. `returnTo` nil means carry on into the app.
+    /// After any sign-in: keep the name that came with it if there is none yet,
+    /// then ask for the rest once. `returnTo` nil means carry on into the app.
     ///
     /// The name is saved HERE, before the profile step, because Apple sends it
     /// only on the first sign-in ever — a player who backs out of the step
     /// would otherwise lose it for good.
-    private func didSignInWithApple(fullName: String?, returnTo: Route?) async {
+    private func didSignIn(fullName: String?, returnTo: Route?) async {
         loadPlayer()
         if playerName == nil, let fullName {
             do {
                 try await auth.savePlayer(name: fullName, avatar: nil)
                 playerName = fullName
             } catch {
-                log.error("saving apple name failed: \(error.localizedDescription)")
+                log.error("saving the name failed: \(error.localizedDescription)")
             }
         }
         if playerAvatar == nil {
@@ -211,6 +281,7 @@ extension AppState {
         let player = auth.player
         playerName = player.name
         playerAvatar = player.avatar.flatMap(Avatar.init)
+        providers = auth.providers
     }
 
     func openProfileSetup(returnTo: Route?) {
@@ -249,6 +320,7 @@ extension AppState {
 
     private func setAccount(_ value: Account?) {
         account = value
+        auth.allowGuests(value == .guest)
         Defaults.set("account", value?.rawValue ?? "")
     }
 
@@ -269,5 +341,6 @@ extension AppState {
         lastResult = nil
         playerName = nil
         playerAvatar = nil
+        providers = []
     }
 }

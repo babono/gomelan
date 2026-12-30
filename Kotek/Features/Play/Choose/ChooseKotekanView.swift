@@ -91,9 +91,9 @@ private struct ChooseKotekanContentView: View {
         .sheet(item: $vm.shareURL) { ShareSheet(items: [$0]) }
         .overlay {
             if vm.askSignInToShare {
-                LinkApplePrompt(
+                LinkAccountPrompt(
                     title: "Sign in to share",
-                    message: "A shared kotekan is a link to your account. Link an Apple ID and anyone with the link can add a copy to their gangsa.",
+                    message: "A shared kotekan is a link to your account. Sign in and anyone with the link can add a copy to their gangsa.",
                     origin: .chooseKotekan
                 ) {
                     vm.askSignInToShare = false

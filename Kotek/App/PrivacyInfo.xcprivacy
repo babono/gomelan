@@ -4,8 +4,10 @@
 <dict>
 	<!-- Required for App Store submission. What leaves the phone goes to the
 	     app's own Supabase project, keyed by a user id that is either an
-	     anonymous guest or an Apple ID (the name Apple shares, or one typed on
-	     the profile step; never an email): the player's name and avatar,
+	     anonymous guest or a signed-in account (the name Apple or Google
+	     shares, or one typed on the profile step; the email address too with
+	     Google, which always sends it, never with Apple): the player's name
+	     and avatar,
 	     instruments with their photo and each bilah's recorded sound
 	     (InstrumentRemoteRepository's storage buckets), kotekan the player
 	     made, and practice sessions. Photos or Videos and Audio Data are those
@@ -17,6 +19,18 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeName</string>

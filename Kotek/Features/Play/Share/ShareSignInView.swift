@@ -3,9 +3,9 @@
 //  Kotek
 //
 //  A guest opening a shared kotekan's link: sharing is between accounts, so
-//  they link an Apple ID first. The add screen's own look — paper, the top
-//  bar, a card where the figure will be, Kipli and Apple's button — rather
-//  than `LinkApplePrompt`'s dialog, which it was: the same link opened two
+//  they sign in first. The add screen's own look — paper, the top
+//  bar, a card where the figure will be, Kipli and the two buttons — rather
+//  than `LinkAccountPrompt`'s dialog, which it was: the same link opened two
 //  screens that did not look related.
 //
 //  Once linked it stays up and becomes the add screen itself (`app.account`
@@ -18,8 +18,8 @@ import SwiftUI
 struct ShareSignInView: View {
     /// Where the player lands again once linked; see `AppState.linkApple`.
     let origin: Route
-    /// False hands Apple's token to no one: Settings › Debug's preview, on a
-    /// phone whose account may be linked already. Then the button only closes.
+    /// False signs no one in: Settings › Debug's preview, on a
+    /// phone whose account may be linked already. Then the buttons only close.
     var linksAccount = true
     let onClose: () -> Void
 
@@ -38,9 +38,10 @@ struct ShareSignInView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     KipliGuide(
-                        message: "Someone shared a kotekan with you! Link your Apple ID and I'll put it on your gangsa."
+                        message: "Someone shared a kotekan with you! Sign in and I'll put it on your gangsa."
                     )
                     AppleSignInButton(onToken: linked, onError: failed, size: .regular, signIn: true)
+                    GoogleSignInButton(signIn: true, action: linkGoogle)
                 }
                 .frame(width: 320)
             }
@@ -87,6 +88,15 @@ struct ShareSignInView: View {
         guard linksAccount else { return onClose() }
         Task {
             await app.linkApple(idToken: token, nonce: nonce, fullName: name, from: origin)
+        }
+    }
+
+    private func linkGoogle() {
+        guard linksAccount else { return onClose() }
+        Task {
+            await app.linkGoogle(from: origin)
+            // As when Apple fails: Settings has the reason, and the way on.
+            if app.accountError != nil { onClose() }
         }
     }
 

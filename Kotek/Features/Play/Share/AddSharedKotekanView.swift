@@ -5,7 +5,7 @@
 //  What a shared kotekan's link opens, over any screen from `RootView`: the
 //  figure on the left, drawn as the picker draws one, and the player's gangsa
 //  on the right as Choose your gangsa shows them, then Add. A guest is asked
-//  to link an Apple ID first — sharing is between accounts.
+//  to sign in first — sharing is between accounts.
 //
 //  The same screen copies one of the player's own figures onto another of
 //  their gangsa, from the picker's card menu — the only differences are the
@@ -32,7 +32,7 @@ struct AddSharedKotekanView: View {
 
     var body: some View {
         if !viewModel.isCopy, app.account == .guest || signInPreview {
-            // A preview's Apple button only closes: the account on this phone
+            // A preview's buttons only close: the account on this phone
             // may well be linked already.
             ShareSignInView(origin: app.screen, linksAccount: !signInPreview, onClose: viewModel.close)
         } else {
@@ -52,7 +52,11 @@ struct AddSharedKotekanView: View {
         VStack(spacing: 0) {
             Group {
                 if viewModel.isCopy {
-                    TopBar(title: "Copy to another gangsa", subtitle: "From \(app.profile.name)", onBack: viewModel.close)
+                    TopBar(
+                        title: "Copy to another gangsa",
+                        subtitle: "From \(app.profile.name)",
+                        onBack: viewModel.close
+                    )
                 } else {
                     TopBar(
                         title: viewModel.phase == .notFound ? "Kotekan not found" : "Add a shared kotekan",

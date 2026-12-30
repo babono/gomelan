@@ -1,18 +1,18 @@
 //
-//  LinkApplePrompt.swift
+//  LinkAccountPrompt.swift
 //  Kotek
 //
-//  A guest asked to link an Apple ID, over whatever wanted one: keeping a
+//  A guest asked to sign in with Apple or Google, over whatever wanted one: keeping a
 //  record on the results screen, sharing a kotekan. (Adding a shared one has
 //  its own, `ShareSignInView`, in the add screen's look.) Laid
 //  out like `ConfirmDialog` so it reads as the same family, but the action is
-//  Apple's own button — and declining is a plain "Not now", not a cancel: the
+//  their two buttons — and declining is a plain "Not now", not a cancel: the
 //  same offer stays in Settings.
 //
 
 import SwiftUI
 
-struct LinkApplePrompt: View {
+struct LinkAccountPrompt: View {
     let title: LocalizedStringKey
     let message: LocalizedStringKey
     /// Where the player lands again once linked; see `AppState.linkApple`.
@@ -55,6 +55,10 @@ struct LinkApplePrompt: View {
                     } onError: { _ in
                         app.accountError = String(localized: "Couldn't link your Apple ID. Try again from Settings.")
                         onClose()
+                    }
+                    GoogleSignInButton(size: .compact, signIn: true) {
+                        onClose()
+                        Task { await app.linkGoogle(from: origin) }
                     }
                 }
                 .padding(.top, 4)
