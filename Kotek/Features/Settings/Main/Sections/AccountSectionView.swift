@@ -3,7 +3,7 @@
 //  Kotek
 //
 //  Settings card for the account: a guest links an Apple ID here, an Apple
-//  account signs out here.
+//  account signs out here, and either can delete theirs.
 //
 
 import SwiftUI
@@ -38,23 +38,10 @@ struct AccountSectionView: View {
                         viewModel.showSignOutConfirm = true
                     }
                 }
-
-                // Same treatment as deleting a gangsa: red, apart, and behind
-                // a confirmation.
-                AppButton(
-                    title: "Delete account",
-                    systemImage: "trash",
-                    size: .compact,
-                    tint: Theme.miss,
-                    role: .destructive
-                ) {
-                    viewModel.showDeleteAccountConfirm = true
-                }
-                .padding(.top, 4)
             } else {
                 // Said plainly, because nothing else will say it: a guest
-                // finds out their progress was only on this phone the day
-                // they delete the app.
+                // finds out only this phone could open their progress the
+                // day they delete the app.
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "sparkle")
                         .font(.symbol(16, weight: .medium))
@@ -130,6 +117,21 @@ struct AccountSectionView: View {
             SettingsGroup(header: "About") {
                 SettingsRow(title: "Version", subtitle: "Kotek \(Self.version)", divider: false) { EmptyView() }
             }
+
+            // Same treatment as deleting a gangsa: red, apart, and behind a
+            // confirmation. Last on the page and for guests as well, whose
+            // gangsa and records are on the server too — so a guest meets
+            // signing in first.
+            AppButton(
+                title: "Delete account",
+                systemImage: "trash",
+                size: .compact,
+                tint: Theme.miss,
+                role: .destructive
+            ) {
+                viewModel.showDeleteAccountConfirm = true
+            }
+            .padding(.top, 4)
         }
     }
 

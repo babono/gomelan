@@ -101,12 +101,31 @@ nonisolated struct AuthRepository {
     /// Delete the account and everything under it, server-side — the client
     /// cannot delete its own user. See `supabase/functions/delete-account`.
     /// The session is dead afterwards, so it is dropped here too.
-    func deleteAccount(appleAuthorizationCode code: String) async throws {
-        try await remote.client.functions.invoke(
-            "delete-account",
-            options: FunctionInvokeOptions(body: ["authorization_code": code])
-        )
+    ///
+    /// `code` is nil for a guest, who has nothing at Apple to revoke. A guest
+    /// who never got as far as the network has no session either, and nothing
+    /// on the server: the function would only refuse them, so it is not asked.
+    /// `currentSession` and not `userID()`, which would make the guest just to
+    /// delete it.
+    func deleteAccount(appleAuthorizationCode code: String?) async throws {
+        remote.allowGuests(false)
+        do {
+            if code != nil || remote.client.auth.currentSession != nil {
+                try await remote.client.functions.invoke(
+                    "delete-account",
+                    options: FunctionInvokeOptions(body: code.map { ["authorization_code": $0] } ?? [:])
+                )
+            }
+        } catch {
+            remote.allowGuests(true)
+            throw error
+        }
         await signOut()
+    }
+
+    /// The player picked guest, so one may be made again after a deletion.
+    func allowGuest() {
+        remote.allowGuests(true)
     }
 
     /// Forget the session on this phone.

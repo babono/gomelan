@@ -7,10 +7,18 @@
 //
 
 import Foundation
+import os
 import Supabase
 
 nonisolated struct SupabaseRepository {
     let client: SupabaseClient
+
+    /// Whether `userID()` may make a guest when nobody is signed in. Off from
+    /// the moment an account is being deleted until someone picks guest again:
+    /// a sync still under way would otherwise find no session, make a new
+    /// guest and upload to it what was just deleted. A lock, so every copy of
+    /// this struct shares the one answer.
+    private let guestsAllowed = OSAllocatedUnfairLock(initialState: true)
 
     init() {
         client = Self.defaultClient()
@@ -42,11 +50,28 @@ nonisolated struct SupabaseRepository {
 
     // MARK: - Auth
 
+    /// Nobody is signed in, and this is no time to make a guest.
+    struct SignedOut: Error {}
+
+    func allowGuests(_ allowed: Bool) {
+        guestsAllowed.withLock { $0 = allowed }
+    }
+
     func userID() async throws -> UUID {
         if client.auth.currentSession != nil {
             return try await client.auth.session.user.id
         }
-        return try await client.auth.signInAnonymously().user.id
+        guard guestsAllowed.withLock({ $0 }) else { throw SignedOut() }
+        let guest = try await client.auth.signInAnonymously().user.id
+        // Asked for before the deletion, answered after it, as a slow network
+        // can: that guest is not wanted any more either.
+        guard guestsAllowed.withLock({ $0 }) else {
+            if client.auth.currentUser?.id == guest {
+                try? await client.auth.signOut(scope: .local)
+            }
+            throw SignedOut()
+        }
+        return guest
     }
 
     // MARK: - Create

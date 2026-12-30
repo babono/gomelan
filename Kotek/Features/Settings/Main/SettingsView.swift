@@ -71,7 +71,9 @@ private struct SettingsContentView: View {
         .confirm(
             $vm.showDeleteAccountConfirm,
             title: "Delete your account?",
-            message: "Your gangsa, records and history will be deleted from all devices. This can't be undone. Apple will ask you to confirm.",
+            message: app.account == .apple
+                ? "Your gangsa, records and history will be deleted from all devices. This can't be undone. Apple will ask you to confirm."
+                : "Your gangsa, records and history will be deleted from all devices. This can't be undone.",
             confirmTitle: "Delete account",
             kipli: .sad
         ) {

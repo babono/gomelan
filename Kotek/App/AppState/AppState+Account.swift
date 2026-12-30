@@ -58,6 +58,7 @@ extension AppState {
     // MARK: - The Choice
 
     func continueAsGuest() {
+        auth.allowGuest()
         setAccount(.guest)
         startSync()
         begin()
@@ -139,8 +140,9 @@ extension AppState {
 
     /// Gone for good, from every device: the server deletes the rows and the
     /// user, and revokes Sign in with Apple. Then this phone is wiped the same
-    /// way signing out wipes it.
-    func deleteAccount(appleAuthorizationCode code: String) async {
+    /// way signing out wipes it. A guest's too, with no `code`: what they save
+    /// is on the server as well, under an anonymous user.
+    func deleteAccount(appleAuthorizationCode code: String?) async {
         accountError = nil
         accountBusy = String(localized: "Deleting account…")
         defer { accountBusy = nil }
