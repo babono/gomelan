@@ -248,7 +248,8 @@ with no name. Not used for tracking. For each type below:
 
 | Category | Type | What it is |
 |---|---|---|
-| Contact Info | **Name** | From Sign in with Apple, if shared |
+| Contact Info | **Name** | From Apple, if shared, or Google |
+| Contact Info | **Email Address** | From Google only (new with Google sign-in) |
 | Identifiers | **User ID** | The account ID |
 | User Content | **Photos or Videos** | The gangsa's photo |
 | User Content | **Audio Data** | Each bilah's recorded sound |
@@ -258,7 +259,9 @@ Not collected: the microphone for voice commands is processed on the
 device (speech recognition runs on-device); the session
 overview is written by Apple Intelligence on the device.
 
-`PrivacyInfo.xcprivacy` lists all five from 2.0.1 (10). Build 9 (2.0.0) left
+`PrivacyInfo.xcprivacy` lists all but the email from 2.0.1 (10), and the
+email from the first build with Google sign-in: add **Email Address** in App
+Store Connect with that release. Build 9 (2.0.0) left
 out **Photos or Videos** and **Audio Data**; App Store Connect's answers are
 what the label shows, so 2.0.0's label was already right.
 
@@ -270,7 +273,9 @@ what the label shows, so 2.0.0's label was already right.
 > email, and only your device can open it.
 >
 > If you sign in with Apple, we also store your account ID and the name you
-> choose to share, and your data is there on all your devices. It is used only to run the app: no analytics,
+> choose to share. If you sign in with Google, we store your account ID, name,
+> email address and the address of your profile picture. Either way your data
+> is there on all your devices. It is used only to run the app: no analytics,
 > no advertising, no tracking, and it is never sold or shared.
 >
 > The microphone is used to record your bilah when you add a gangsa, and
@@ -298,7 +303,7 @@ what the label shows, so 2.0.0's label was already right.
 > (a sensor under each bar) and a "waterfall" of notes on a drawn gangsa.
 >
 > No instrument or hardware is needed to review it:
-> 1. Tap "Continue as guest" (Sign in with Apple is optional).
+> 1. Tap "Continue as guest" (signing in with Apple or Google is optional).
 > 2. Add a gangsa: name it, choose 10 bilah. On the recording step tap Skip;
 >    on the sensor step tap Skip.
 > 3. Choose a kotekan → Learn: Watch, Listen, Note by note (tap the screen

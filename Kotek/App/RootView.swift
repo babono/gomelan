@@ -103,7 +103,7 @@ struct RootView: View {
                 get: { app.pendingSwitch != nil },
                 set: { if !$0 { app.pendingSwitch = nil } }
             ),
-            title: "This Apple ID already has an account",
+            title: "This account already has progress",
             message: "Switch to it? The gangsa and records on this iPhone will be removed.",
             confirmTitle: "Switch account",
             kipli: .sad

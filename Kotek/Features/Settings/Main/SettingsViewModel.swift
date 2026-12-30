@@ -54,11 +54,22 @@ final class SettingsViewModel {
     }
 
     /// Confirmed in the dialog; Apple's sheet is the second confirmation, and
-    /// closing it calls the whole thing off. A guest has no Apple ID to ask
-    /// for, so the dialog is all there is.
+    /// closing it calls the whole thing off. Someone without Apple — a guest,
+    /// or signed in with Google only — has just the dialog.
     func deleteAccount() {
         Task {
-            guard app.account == .apple else {
+            if app.account == .signedIn {
+                do {
+                    // The server's word, not the stored session's: Apple may
+                    // have been linked since, and must be revoked.
+                    try await app.refreshProviders()
+                } catch {
+                    app.accountError =
+                        String(localized: "Couldn't delete your account. Check your connection and try again.")
+                    return
+                }
+            }
+            guard app.providers.contains(.apple) else {
                 await app.deleteAccount(appleAuthorizationCode: nil)
                 return
             }

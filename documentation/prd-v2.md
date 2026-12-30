@@ -140,13 +140,13 @@ Details: §v2-6.5.
 
 Built in PRs #8–#12; recorded here as requirements.
 
-- **Welcome** offers *Continue with Apple* and *Continue as guest* as equals. Only this device can open a guest's progress; the hint says so.
-- **Guest** = an anonymous Supabase user, created lazily. **Apple** = Sign in with Apple via the native sheet; **name only, never email**.
-- **Linking** (Settings, or the results prompt): attaches the Apple ID to the guest, keeping the same user id and every uploaded row. If the Apple ID already has an account, the player is asked to **switch**; switching wipes this device's guest progress. No merging.
+- **Welcome** offers *Continue with Apple*, *Continue with Google* and *Continue as guest*, all the same size. Only this device can open a guest's progress; the hint says so.
+- **Guest** = an anonymous Supabase user, created lazily. **Apple** = Sign in with Apple via the native sheet; **name only, never email**. **Google** = Supabase's web page, no SDK; it sends name, email and picture address. Android has only Google.
+- **Linking** (Settings, or the results prompt): attaches the Apple ID or Google account to the guest, keeping the same user id and every uploaded row. An Apple account can link Google in Settings, to use it on Android; one already used by another Kotek account is refused. If what a guest links already has an account, the player is asked to **switch**; switching wipes this device's guest progress. No merging.
 - **Profile step** after the first Apple sign-in: name (prefilled from Apple, which sends it only once) and one of ten **preset avatars**. Skippable. Stored in the account's user metadata. *Edit profile* in Settings.
 - **Sync** (Apple accounts): the full instrument profile uploads on every save and downloads on launch and sign-in; per instrument, **the most recently changed copy wins**; an instrument deleted on one device disappears from the others.
 - **History**: Settings → instrument → History lists past sessions from the server, newest first.
-- **Sign out** wipes local data and returns to Welcome. **Delete account** is for guests too: an Apple account re-confirms with Apple first, then the `delete-account` Edge Function revokes the Apple token (if there is one) and deletes every row and the user.
+- **Sign out** wipes local data and returns to Welcome. **Delete account** is for guests too: an account with Apple linked re-confirms with Apple first, then the `delete-account` Edge Function revokes the Apple token (if there is one) and deletes every row and the user.
 - **Guest prompt**: once ever, after a guest's first record (or third session), the results screen offers to keep their progress with an Apple ID.
 - **v2 reset**: the first v2 launch clears v1's local data (decided: v1 progress is not migrated).
 

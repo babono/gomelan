@@ -165,7 +165,7 @@ struct WelcomeView: View {
     /// The buttons and the line under them, for centring the block. Controls
     /// are not scaled, so this is in points.
     private var choiceHeight: CGFloat {
-        app.account == nil ? Theme.buttonHeight + 8 + 8 + 16 : Theme.buttonHeight
+        app.account == nil ? 2 * AppButtonSize.regular.height + 10 + 8 + 8 + 16 : Theme.buttonHeight
     }
 
     // MARK: - Wordmark
@@ -192,24 +192,29 @@ struct WelcomeView: View {
     // MARK: - Account Choice
 
     /// Shown in place of "Get started" until the player has picked one. Two
-    /// equal doors rather than a sign-in wall with a small way round it: an
+    /// kinds of door rather than a sign-in wall with a small way round it: an
     /// account is encouraged, never required, and someone who has just set the
     /// phone up over a gangsa wants to play.
     private var accountChoice: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 14) {
-                AppleSignInButton { token, nonce, name in
-                    music.stop()
-                    Task { await app.signInWithApple(idToken: token, nonce: nonce, fullName: name) }
-                } onError: { _ in
-                    app.accountError = String(localized: "Couldn't sign in with Apple. Try again.")
+            VStack(spacing: 10) {
+                // The accounts side by side, the way past them under both:
+                // three in a row are wider than the gate on a smaller iPhone.
+                HStack(spacing: 14) {
+                    AppleSignInButton(onToken: { token, nonce, name in
+                        music.stop()
+                        Task { await app.signInWithApple(idToken: token, nonce: nonce, fullName: name) }
+                    }, onError: { _ in
+                        app.accountError = String(localized: "Couldn't sign in with Apple. Try again.")
+                    }, size: .regular)
+
+                    GoogleSignInButton {
+                        music.stop()
+                        Task { await app.signInWithGoogle() }
+                    }
                 }
 
-                // The outlined button beside Apple's black one: two doors,
-                // told apart at a glance. It was a charcoal pill while Apple's
-                // was white; with Apple black (the design system's), two dark
-                // pills read as one wide one.
-                AppButton(title: "Continue as guest", size: .large) {
+                AppButton(title: "Continue as guest") {
                     music.stop()
                     app.continueAsGuest()
                 }

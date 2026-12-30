@@ -2,12 +2,12 @@
 //  ProfileSetupView.swift
 //  Kotek
 //
-//  The one step after a first Apple sign-in: a name and an avatar. Also the
+//  The one step after a first sign-in: a name and an avatar. Also the
 //  "Edit profile" screen from Settings. Guests never see it — they have no
 //  account to hang a profile on.
 //
 //  Skippable, because sign-in is never a wall: skipping keeps whatever name
-//  Apple sent and deals an avatar at random, so the step is still done and
+//  Apple or Google sent and deals an avatar at random, so the step is still done and
 //  does not come back on the next launch.
 //
 

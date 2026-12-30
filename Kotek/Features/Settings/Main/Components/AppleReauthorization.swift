@@ -58,9 +58,6 @@ extension AppleReauthorization: ASAuthorizationControllerDelegate {
 
 extension AppleReauthorization: ASAuthorizationControllerPresentationContextProviding {
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        if let key = scenes.flatMap(\.windows).first(where: \.isKeyWindow) { return key }
-        // Only reachable with no key window, which a Settings tap rules out.
-        return ASPresentationAnchor(windowScene: scenes[0])
+        .current
     }
 }

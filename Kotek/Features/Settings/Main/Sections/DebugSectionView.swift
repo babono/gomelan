@@ -51,7 +51,7 @@ struct DebugSectionView: View {
                     AppButton(title: "Share: broken link", systemImage: "exclamationmark.triangle", size: .compact) {
                         app.openSharePreview(.brokenLink)
                     }
-                    AppButton(title: "Share: sign in with Apple", systemImage: "apple.logo", size: .compact) {
+                    AppButton(title: "Share: sign in", systemImage: "person.crop.circle", size: .compact) {
                         app.openSharePreview(.signIn)
                     }
                 #endif

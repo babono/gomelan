@@ -57,8 +57,13 @@ struct AppleSignInButton: View {
         .signInWithAppleButtonStyle(.black)
         // Apple's label scales with the button's height, so the width
         // follows it to keep the proportions.
-        .frame(width: size.height * (signIn ? 4.6 : 5.4), height: size.height)
+        .frame(width: Self.width(size, signIn: signIn), height: size.height)
         .clipShape(Capsule())
+    }
+
+    /// Google's button takes the same, so neither looks like the main one.
+    static func width(_ size: AppButtonSize, signIn: Bool) -> CGFloat {
+        size.height * (signIn ? 4.6 : 5.4)
     }
 
     private static func randomNonce() -> String {

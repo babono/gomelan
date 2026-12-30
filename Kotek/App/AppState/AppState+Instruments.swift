@@ -143,13 +143,13 @@ extension AppState {
 
     /// Bring this phone and the server into agreement.
     ///
-    /// Apple accounts only: they are the ones that can be on two phones. For
+    /// Signed-in accounts only: they are the ones that can be on two phones. For
     /// each instrument the copy changed most recently wins, whichever side it
     /// is on — so an iPad realigned this morning is not undone by a phone that
     /// has not been opened since last week. A guest only pushes, as before.
     func syncInstruments() async {
         let local = ProfileStore.loadAll()
-        guard account == .apple else {
+        guard account == .signedIn else {
             for p in local {
                 await push(p)
             }
