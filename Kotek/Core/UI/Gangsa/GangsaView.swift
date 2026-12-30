@@ -275,12 +275,9 @@ struct GangsaView: View {
             y: layout.barTop,
             width: w,
             // Less the edge under a tile (`drawBar`), so it is not cut.
-            height: max(
-                0,
-                layout.stretches
-                    ? height - layout.barTop - w * 0.08
-                    : min(layout.barHeight, height - layout.barTop)
-            )
+            height: max(0, layout.stretches
+                ? height - layout.barTop - w * 0.08
+                : min(layout.barHeight, height - layout.barTop))
         )
     }
 

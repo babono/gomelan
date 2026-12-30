@@ -45,7 +45,7 @@ struct SensorHowView: View {
     private static let steps: [(title: LocalizedStringKey, body: LocalizedStringKey)] = [
         ("You strike the bilah", "It vibrates, the same way it always has."),
         ("A piezo disc feels it", "One small disc under each bilah turns that vibration into a signal."),
-        ("Bluetooth tells the app", "A controller sends your phone which bilah you hit, and when.")
+        ("Bluetooth tells the app", "A controller sends your phone which bilah you hit, and when."),
     ]
 
     /// When each step's part of the strike runs: the website's `STEP_TIMES`.
@@ -131,15 +131,9 @@ private struct SensorDiagram: View {
         func r(_ rect: CGRect) -> CGRect {
             CGRect(origin: p(rect.minX, rect.minY), size: CGSize(width: rect.width * s, height: rect.height * s))
         }
-        func text(
-            _ t: Text,
-            _ x: Double,
-            _ y: Double,
-            size: CGFloat,
-            weight: Font.Weight = .semibold,
-            color: Color = Theme.description,
-            anchor: UnitPoint = .bottomLeading
-        ) {
+        func text(_ t: Text, _ x: Double, _ y: Double, size: CGFloat, weight: Font.Weight = .semibold,
+                  color: Color = Theme.description, anchor: UnitPoint = .bottomLeading)
+        {
             ctx.draw(t.font(.sans(size * s, weight: weight)).foregroundStyle(color), at: p(x, y), anchor: anchor)
         }
 
@@ -171,10 +165,8 @@ private struct SensorDiagram: View {
 
         // The bilah on their rail, a disc under each.
         let railWidth = Self.bilahX(b.count - 1) + b.width + 2
-        ctx.fill(
-            Path(roundedRect: r(CGRect(x: 8, y: 74, width: railWidth, height: 16)), cornerRadius: 4 * s),
-            with: .color(Color(hex: 0xDF6D2F))
-        )
+        ctx.fill(Path(roundedRect: r(CGRect(x: 8, y: 74, width: railWidth, height: 16)), cornerRadius: 4 * s),
+                 with: .color(Color(hex: 0xDF6D2F)))
         for k in 0 ..< b.count {
             let bar = Path(
                 roundedRect: r(CGRect(x: Self.bilahX(k), y: b.top, width: b.width, height: b.height)),
@@ -199,12 +191,7 @@ private struct SensorDiagram: View {
             guard let q = progress(delay, 0.8) else { continue }
             let e = easeOut(q)
             let radius = 14 * (0.5 + 1.9 * e)
-            let ring = Path(ellipseIn: r(CGRect(
-                x: x - radius,
-                y: Self.discY - radius,
-                width: radius * 2,
-                height: radius * 2
-            )))
+            let ring = Path(ellipseIn: r(CGRect(x: x - radius, y: Self.discY - radius, width: radius * 2, height: radius * 2)))
             ctx.stroke(ring, with: .color(Theme.primary.opacity(0.7 * (1 - e))), lineWidth: 2 * s)
         }
 
@@ -225,10 +212,8 @@ private struct SensorDiagram: View {
         m.draw(m.resolve(Image("mallet")), in: r(box))
 
         // What the disc feels: a spike that rings away to nothing, drawn on.
-        ctx.fill(Path(
-            roundedRect: r(CGRect(x: Self.wave.minX - 8, y: 30, width: Self.wave.width + 16, height: 92)),
-            cornerRadius: 12 * s
-        ), with: .color(Theme.surface))
+        ctx.fill(Path(roundedRect: r(CGRect(x: Self.wave.minX - 8, y: 30, width: Self.wave.width + 16, height: 92)),
+                      cornerRadius: 12 * s), with: .color(Theme.surface))
         text(Text("What the disc feels"), Self.wave.minX, 21, size: 13)
         var base = Path()
         base.move(to: p(Self.wave.minX, Self.wave.minY))
@@ -260,18 +245,10 @@ private struct SensorDiagram: View {
                 return 0.15 + 0.85 * easeInOut(q < 0.4 ? q / 0.4 : (1 - q) / 0.6)
             }()
             var path = Path()
-            path.addArc(
-                center: p(air.x, air.y),
-                radius: radius * s,
-                startAngle: .degrees(-45),
-                endAngle: .degrees(45),
-                clockwise: false
-            )
-            ctx.stroke(
-                path,
-                with: .color(Theme.sangsihVoice.opacity(lit)),
-                style: StrokeStyle(lineWidth: 3 * s, lineCap: .round)
-            )
+            path.addArc(center: p(air.x, air.y), radius: radius * s,
+                        startAngle: .degrees(-45), endAngle: .degrees(45), clockwise: false)
+            ctx.stroke(path, with: .color(Theme.sangsihVoice.opacity(lit)),
+                       style: StrokeStyle(lineWidth: 3 * s, lineCap: .round))
         }
         text(Text("Bluetooth"), c.maxX + 38, Self.size.height, size: 13, anchor: .bottom)
 
@@ -283,20 +260,12 @@ private struct SensorDiagram: View {
         if named > 0 {
             var hit = ctx
             hit.opacity = named
-            hit.draw(
-                Text("Bilah").font(.sans(13 * s, weight: .semibold)).foregroundStyle(Theme.description),
-                at: p(ph.midX, ph.minY + 66),
-                anchor: .bottom
-            )
-            hit.draw(
-                Text(key + 1, format: .number).font(.serif(38 * s)).foregroundStyle(Theme.ireng),
-                at: p(ph.midX, ph.minY + 104),
-                anchor: .bottom
-            )
-            hit.fill(Path(
-                roundedRect: r(CGRect(x: ph.minX + 22, y: ph.minY + 122, width: ph.width - 44, height: 10)),
-                cornerRadius: 4 * s
-            ), with: .color(Theme.gold))
+            hit.draw(Text("Bilah").font(.sans(13 * s, weight: .semibold)).foregroundStyle(Theme.description),
+                     at: p(ph.midX, ph.minY + 66), anchor: .bottom)
+            hit.draw(Text(key + 1, format: .number).font(.serif(38 * s)).foregroundStyle(Theme.ireng),
+                     at: p(ph.midX, ph.minY + 104), anchor: .bottom)
+            hit.fill(Path(roundedRect: r(CGRect(x: ph.minX + 22, y: ph.minY + 122, width: ph.width - 44, height: 10)),
+                          cornerRadius: 4 * s), with: .color(Theme.gold))
         }
     }
 }
