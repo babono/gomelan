@@ -255,7 +255,7 @@ struct InterlockArt: View {
         let bottomX = 46 + f * 13.9
         return [
             CGPoint(x: topX, y: top), CGPoint(x: topX + 13, y: top),
-            CGPoint(x: bottomX + 11.3, y: 64), CGPoint(x: bottomX, y: 64),
+            CGPoint(x: bottomX + 11.3, y: 64), CGPoint(x: bottomX, y: 64)
         ]
     }
 
@@ -396,7 +396,10 @@ struct TrackingArt: View {
             in: r(0, Self.frameTop, Self.frame.width, Self.frame.height)
         )
         for i in 0 ..< Self.keys {
-            let bar = Path(roundedRect: r(Self.keyX(i), Self.keyTop, Self.keyWidth, Self.keyHeight), cornerRadius: 2 * s)
+            let bar = Path(
+                roundedRect: r(Self.keyX(i), Self.keyTop, Self.keyWidth, Self.keyHeight),
+                cornerRadius: 2 * s
+            )
             let face = i == struck ? Theme.bilah.mix(with: Theme.keyHighlight, by: light) : Theme.bilah
             ctx.fill(bar, with: .color(face))
             ctx.stroke(bar, with: .color(Color(hex: 0xCC7421)), lineWidth: 0.8 * s)

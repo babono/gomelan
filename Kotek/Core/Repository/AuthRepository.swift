@@ -91,24 +91,26 @@ nonisolated struct AuthRepository {
         try await remote.client.auth.update(user: UserAttributes(data: data))
     }
 
-    /// Sign in with an Apple ID token.
-    ///
-    /// `linkingGuest` is the Settings path: the token is attached to the guest
-    /// so the user id — and every row already uploaded under it — stays the
-    /// same. The guest is made first if it never got as far as the network,
-    /// because signing straight in would fold this phone's guest progress into
-    /// an existing account instead of asking. From the welcome screen there is
+    /// Sign in with an Apple ID token. From the welcome screen there is
     /// nothing local to keep, so it signs in directly rather than minting an
     /// anonymous user only to throw it away.
-    func signInWithApple(idToken: String, nonce: String, linkingGuest: Bool) async throws {
-        let credentials = OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
-        guard linkingGuest else {
-            try await remote.client.auth.signInWithIdToken(credentials: credentials)
-            return
-        }
+    func signInWithApple(idToken: String, nonce: String) async throws {
+        try await remote.client.auth.signInWithIdToken(
+            credentials: OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
+        )
+    }
+
+    /// Add the Apple ID to whoever is signed in, so the user id — and every
+    /// row already uploaded under it — stays the same. A guest is made first
+    /// if they never got as far as the network, because signing straight in
+    /// would fold this phone's guest progress into an existing account instead
+    /// of asking; an account never is (see `linkGoogle`).
+    func linkApple(idToken: String, nonce: String) async throws {
         _ = try await remote.userID()
         do {
-            try await remote.client.auth.linkIdentityWithIdToken(credentials: credentials)
+            try await remote.client.auth.linkIdentityWithIdToken(
+                credentials: OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
+            )
         } catch let error as AuthError where error.errorCode == .identityAlreadyExists {
             throw AccountExists.apple(idToken: idToken, nonce: nonce)
         }

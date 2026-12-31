@@ -73,7 +73,7 @@ extension AppState {
         accountBusy = String(localized: "Signing in…")
         defer { accountBusy = nil }
         do {
-            try await auth.signInWithApple(idToken: idToken, nonce: nonce, linkingGuest: false)
+            try await auth.signInWithApple(idToken: idToken, nonce: nonce)
             setAccount(.signedIn)
             startSync()
             await didSignIn(fullName: fullName, returnTo: nil)
@@ -100,20 +100,33 @@ extension AppState {
         }
     }
 
-    /// Attach the Apple ID to this guest, keeping everything. `origin` is the
-    /// screen it was asked from — Settings, or the results screen's prompt —
-    /// and where the player lands again afterwards.
+    /// Attach the Apple ID, keeping everything: to a guest, or to an account
+    /// that has only Google so far — or signing in with Apple on a new iPhone
+    /// would open a second, empty account. `origin` is the screen it was asked
+    /// from — Settings, or the results screen's prompt — and where the player
+    /// lands again afterwards.
     func linkApple(idToken: String, nonce: String, fullName: String?, from origin: Route) async {
+        let wasGuest = account == .guest
         accountError = nil
         accountBusy = String(localized: "Linking…")
         defer { accountBusy = nil }
         linkOrigin = origin
         do {
-            try await auth.signInWithApple(idToken: idToken, nonce: nonce, linkingGuest: true)
-            setAccount(.signedIn)
-            await didSignIn(fullName: fullName, returnTo: origin)
+            try await auth.linkApple(idToken: idToken, nonce: nonce)
+            if wasGuest {
+                setAccount(.signedIn)
+                await didSignIn(fullName: fullName, returnTo: origin)
+            } else {
+                loadPlayer()
+            }
         } catch let existing as AuthRepository.AccountExists {
-            pendingSwitch = existing
+            guard !wasGuest else {
+                pendingSwitch = existing
+                return
+            }
+            if await !isLinkedAlready(.apple) {
+                accountError = String(localized: "That Apple ID is already used by another Kotek account.")
+            }
         } catch {
             accountError = String(localized: "Couldn't link your Apple ID. Check your connection and try again.")
             log.error("apple link failed: \(error.localizedDescription)")
@@ -139,21 +152,26 @@ extension AppState {
             }
         } catch is WebSignIn.Closed {
         } catch let existing as AuthRepository.AccountExists {
-            if wasGuest {
+            guard !wasGuest else {
                 pendingSwitch = existing
                 return
             }
-            // No switch for an account: its progress is not a guest's to drop,
-            // and two are never merged. Supabase says the same when it is this
-            // very account that has it, linked on another device.
-            try? await refreshProviders()
-            if !providers.contains(.google) {
+            if await !isLinkedAlready(.google) {
                 accountError = String(localized: "That Google account is already used by another Kotek account.")
             }
         } catch {
             accountError = String(localized: "Couldn't link your Google account. Check your connection and try again.")
             log.error("google link failed: \(error.localizedDescription)")
         }
+    }
+
+    /// An account whose link was refused as taken. It gets no switch, as a
+    /// guest does: its progress is not a guest's to drop, and two are never
+    /// merged. But Supabase refuses the same way when it is this very account
+    /// that has it, linked on another device — and that is no error.
+    private func isLinkedAlready(_ provider: AuthRepository.Provider) async -> Bool {
+        try? await refreshProviders()
+        return providers.contains(provider)
     }
 
     /// Ask the server what is linked: it may have been done on another device.

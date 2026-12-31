@@ -2,8 +2,9 @@
 //  AccountSectionView.swift
 //  Kotek
 //
-//  Settings card for the account: a guest signs in here, an account
-//  links Google and signs out here, and either can delete theirs.
+//  Settings card for the account: a guest signs in here, an account links
+//  whichever of Apple and Google it lacks and signs out here, and either
+//  can delete theirs.
 //
 
 import SwiftUI
@@ -43,17 +44,19 @@ struct AccountSectionView: View {
                     }
                 }
 
-                // Android signs in with Google only, so this is the way there.
+                // The one they don't have yet. Android signs in with Google
+                // only, so linking it is the way there.
                 if app.providers == [.apple] {
-                    HStack(spacing: 14) {
-                        Text("Link Google to use this account on Android too.")
-                            .font(.sans(14))
-                            .foregroundStyle(Theme.cream.opacity(0.85))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    linkRow("Link Google to use this account on Android too.") {
                         GoogleSignInButton(title: "Link Google", size: .compact) {
                             Task { await app.linkGoogle(from: .settings) }
                         }
+                    }
+                } else if app.providers == [.google] {
+                    // "Continue", not "Link Apple": Apple allows its button
+                    // only its own words, so the line beside it says it.
+                    linkRow("Link your Apple ID to sign in with either one.") {
+                        appleLinkButton()
                     }
                 }
             } else {
@@ -88,16 +91,7 @@ struct AccountSectionView: View {
                 // squeezed them into a column, and inside the bubble it read
                 // as part of the message rather than the thing to tap.
                 HStack(spacing: 10) {
-                    AppleSignInButton(
-                        onToken: { token, nonce, name in
-                            Task { await app.linkApple(idToken: token, nonce: nonce, fullName: name, from: .settings) }
-                        },
-                        onError: { _ in
-                            app.accountError = String(localized: "Couldn't link your Apple ID. Try again.")
-                        },
-                        size: .compact,
-                        signIn: true
-                    )
+                    appleLinkButton(signIn: true)
                     GoogleSignInButton(size: .compact, signIn: true) {
                         Task { await app.linkGoogle(from: .settings) }
                     }
@@ -156,6 +150,30 @@ struct AccountSectionView: View {
             }
             .padding(.top, 4)
         }
+    }
+
+    private func linkRow(_ reason: LocalizedStringKey, @ViewBuilder button: () -> some View) -> some View {
+        HStack(spacing: 14) {
+            Text(reason)
+                .font(.sans(14))
+                .foregroundStyle(Theme.cream.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            button()
+        }
+    }
+
+    private func appleLinkButton(signIn: Bool = false) -> some View {
+        AppleSignInButton(
+            onToken: { token, nonce, name in
+                Task { await app.linkApple(idToken: token, nonce: nonce, fullName: name, from: .settings) }
+            },
+            onError: { _ in
+                app.accountError = String(localized: "Couldn't link your Apple ID. Try again.")
+            },
+            size: .compact,
+            signIn: signIn
+        )
     }
 
     /// What is really linked. Nothing until it is known.
