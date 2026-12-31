@@ -332,7 +332,6 @@ private struct PianoRollGrid: View {
             }
             .scrollDisabled(compact)
             .scrollBounceBehavior(.basedOnSize)
-
             // The ruler and the colotomic lane, pinned over and under the rows
             // however they are zoomed or scrolled — insets of the vertical
             // scroll, so they take their room from it. In a VStack round it
@@ -597,7 +596,14 @@ struct PianoRollCanvas: View {
             // The lane itself — the review's, under its rows. The editor pins
             // its own (`PianoRollLane`) and passes no height.
             if laneHeight > 0 {
-                Self.drawLane(ctx, colotomic: colotomic, top: rowsHeight, height: laneHeight, width: size.width, pxPerTick: pxPerTick)
+                Self.drawLane(
+                    ctx,
+                    colotomic: colotomic,
+                    top: rowsHeight,
+                    height: laneHeight,
+                    width: size.width,
+                    pxPerTick: pxPerTick
+                )
             }
         }
     }
@@ -655,19 +661,19 @@ private struct PinnedRuler: View {
                 .offset(x: lead - x)
             }
             .clipped()
-        .contentShape(Rectangle())
-        // In the pinned frame's space, so the scroll offset is added back.
-        .gesture(
-            DragGesture(minimumDistance: 0).onChanged { value in
-                viewModel.seek(toTick: Int((value.location.x + x - lead) / pxPerTick))
+            .contentShape(Rectangle())
+            // In the pinned frame's space, so the scroll offset is added back.
+            .gesture(
+                DragGesture(minimumDistance: 0).onChanged { value in
+                    viewModel.seek(toTick: Int((value.location.x + x - lead) / pxPerTick))
+                }
+            )
+            .accessibilityElement()
+            .accessibilityLabel("Playhead")
+            .accessibilityAdjustableAction { direction in
+                let step = direction == .increment ? snapTicks : -snapTicks
+                viewModel.seek(toTick: Int(viewModel.playhead) + step)
             }
-        )
-        .accessibilityElement()
-        .accessibilityLabel("Playhead")
-        .accessibilityAdjustableAction { direction in
-            let step = direction == .increment ? snapTicks : -snapTicks
-            viewModel.seek(toTick: Int(viewModel.playhead) + step)
-        }
     }
 }
 
@@ -693,10 +699,20 @@ private struct PianoRollLane: View {
         Canvas { ctx, size in
             ctx.translateBy(x: lead - x, y: 0)
             let width = size.width + x
-            PianoRollCanvas.drawLane(ctx, colotomic: colotomic, top: 0, height: size.height, width: width, pxPerTick: pxPerTick)
+            PianoRollCanvas.drawLane(
+                ctx,
+                colotomic: colotomic,
+                top: 0,
+                height: size.height,
+                width: width,
+                pxPerTick: pxPerTick
+            )
             let end = CGFloat(patternTicks) * pxPerTick
             if end < width {
-                ctx.fill(Path(CGRect(x: end, y: 0, width: width - end, height: size.height)), with: .color(.black.opacity(0.28)))
+                ctx.fill(
+                    Path(CGRect(x: end, y: 0, width: width - end, height: size.height)),
+                    with: .color(.black.opacity(0.28))
+                )
             }
         }
         .clipped()

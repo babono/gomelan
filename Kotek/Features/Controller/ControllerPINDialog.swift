@@ -128,7 +128,7 @@ struct ControllerPINDialog: View {
         case .protect:
             // One literal, not two joined with `+`: a sum of strings is a
             // `String`, and a `String` never reaches the catalog.
-            "Phones without it can't use \(controllerName). You become its owner, and only your Apple ID can change the PIN. Forgot it? Open the enclosure and hold BOOT for 10 seconds."
+            "Phones without it can't use \(controllerName). You become its owner, and only your account can change the PIN. Forgot it? Open the enclosure and hold BOOT for 10 seconds."
         case .change:
             "Other phones will be asked for the new PIN."
         }

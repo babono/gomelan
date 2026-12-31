@@ -244,6 +244,16 @@
         }
       }
     },
+    "Link your Apple ID to sign in with either one." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tautkan Apple ID-mu supaya kamu bisa masuk dengan salah satunya."
+          }
+        }
+      }
+    },
     "Run the scope" : {
       "localizations" : {
         "id" : {
@@ -300,6 +310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ada yang mengirimimu kotekan! Masuk dulu, nanti aku taruh di gangsamu."
+          }
+        }
+      }
+    },
+    "That Apple ID is already used by another Kotek account." : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple ID itu sudah dipakai akun Kotek lain."
           }
         }
       }
@@ -4895,12 +4915,12 @@
         }
       }
     },
-    "Phones without it can't use %@. You become its owner, and only your Apple ID can change the PIN. Forgot it? Open the enclosure and hold BOOT for 10 seconds." : {
+    "Phones without it can't use %@. You become its owner, and only your account can change the PIN. Forgot it? Open the enclosure and hold BOOT for 10 seconds." : {
       "localizations" : {
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponsel tanpa PIN ini tidak bisa memakai %@. Kamu jadi pemiliknya, dan hanya Apple ID-mu yang bisa mengganti PIN. Lupa PIN? Buka casingnya lalu tahan tombol BOOT selama 10 detik."
+            "value" : "Ponsel tanpa PIN ini tidak bisa memakai %@. Kamu jadi pemiliknya, dan hanya akunmu yang bisa mengganti PIN. Lupa PIN? Buka casingnya lalu tahan tombol BOOT selama 10 detik."
           }
         }
       }

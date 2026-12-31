@@ -207,7 +207,8 @@ final class PlayEngine {
     ) {
         didSet {
             kajarSlots = Set(song.kajarBeats ?? [])
-            figureColotomic = song.colotomic.map { Dictionary(grouping: $0, by: \.slot).mapValues { $0.map(\.instrument) } }
+            figureColotomic = song.colotomic
+                .map { Dictionary(grouping: $0, by: \.slot).mapValues { $0.map(\.instrument) } }
         }
     }
 
